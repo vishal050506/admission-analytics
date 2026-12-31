@@ -12,10 +12,11 @@ import { formatCompact, formatCurrency, formatNumber } from '../../utils/formatt
 export default function BarChartWidget({
   data = [],
   valueType = 'number',
-  color = '#4f46e5',
+  color,
   onBarClick,
 }) {
   const formatVal = valueType === 'currency' ? formatCurrency : formatNumber;
+  const barColor = color || (valueType === 'currency' ? '#0d9488' : '#0284c7');
 
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -49,7 +50,7 @@ export default function BarChartWidget({
         />
         <Bar
           dataKey="value"
-          fill={color}
+          fill={barColor}
           radius={[6, 6, 0, 0]}
           maxBarSize={44}
           className={onBarClick ? 'cursor-pointer' : ''}

@@ -47,14 +47,14 @@ export default function Sidebar() {
   const navContent = (isMobile = false) => {
     const expanded = sidebarOpen || isMobile;
     return (
-      <div className="flex flex-col h-full bg-slate-900 text-slate-100 border-r border-slate-800">
-        <div className="h-14 flex items-center justify-between px-4 border-b border-slate-800 shrink-0">
+      <div className="flex flex-col h-full bg-[#0B0F19] text-slate-100 border-r border-slate-800/80">
+        <div className="h-14 flex items-center justify-between px-4 border-b border-slate-800/80 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 shadow-xs">
-              <BarChart3 className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/25 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-4 h-4 text-sky-400" />
             </div>
             <span
-              className={`font-semibold text-sm tracking-tight whitespace-nowrap overflow-hidden transition-all duration-200 ${
+              className={`font-semibold text-sm tracking-tight text-slate-100 whitespace-nowrap overflow-hidden transition-all duration-200 ${
                 expanded ? 'opacity-100 max-w-[140px]' : 'opacity-0 max-w-0'
               }`}
             >
@@ -66,7 +66,7 @@ export default function Sidebar() {
             <button
               type="button"
               onClick={closeMobileMenu}
-              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
@@ -85,13 +85,17 @@ export default function Sidebar() {
                 onClick={isMobile ? closeMobileMenu : undefined}
                 className={`group relative flex items-center ${
                   expanded ? 'gap-3 px-3' : 'justify-center px-2'
-                } py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                } py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
                   active
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-white/10 text-white border-white/10 shadow-xs'
+                    : 'text-slate-400 border-transparent hover:bg-white/5 hover:text-slate-100'
                 }`}
               >
-                <Icon className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
+                <Icon
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                    active ? 'text-sky-400' : ''
+                  }`}
+                />
                 <span
                   className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
                     expanded ? 'opacity-100 max-w-[160px]' : 'opacity-0 max-w-0'
@@ -101,7 +105,7 @@ export default function Sidebar() {
                 </span>
 
                 {!expanded && (
-                  <span className="pointer-events-none fixed left-16 ml-2 px-2.5 py-1 rounded-md bg-slate-800 text-white text-xs font-medium shadow-lg border border-slate-700 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 whitespace-nowrap z-50">
+                  <span className="pointer-events-none fixed left-16 ml-2 px-2.5 py-1 rounded-md bg-[#131926] text-slate-100 text-xs font-medium shadow-lg border border-slate-700/80 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 whitespace-nowrap z-50">
                     {label}
                   </span>
                 )}
@@ -111,8 +115,8 @@ export default function Sidebar() {
         </nav>
 
         {user && (
-          <div className="p-3 border-t border-slate-800 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-indigo-300 flex items-center justify-center text-xs font-semibold shrink-0">
+          <div className="p-3 border-t border-slate-800/80 flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center text-xs font-semibold shrink-0">
               {getInitials(user.name)}
             </div>
             <div

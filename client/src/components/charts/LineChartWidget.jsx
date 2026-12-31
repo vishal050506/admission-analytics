@@ -12,7 +12,7 @@ import { formatCompact, formatCurrency, formatNumber } from '../../utils/formatt
 export default function LineChartWidget({
   data = [],
   valueType = 'number',
-  color = '#4f46e5',
+  color = '#0284c7',
 }) {
   const formatVal = valueType === 'currency' ? formatCurrency : formatNumber;
 

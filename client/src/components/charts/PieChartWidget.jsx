@@ -9,12 +9,12 @@ import {
 import { formatCurrency, formatNumber } from '../../utils/formatters';
 
 const PALETTE = [
-  '#4f46e5',
-  '#0ea5e9',
-  '#10b981',
+  '#0284c7',
+  '#0d9488',
+  '#6366f1',
   '#f59e0b',
-  '#8b5cf6',
   '#ec4899',
+  '#8b5cf6',
   '#64748b',
 ];
 
