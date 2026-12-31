@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Native modal scroll containment (prevent-page-scroll-under-modal-dialog) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(15 23 42 / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+/* Respect user preference for reduced motion (scoped-component-transitions) */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
