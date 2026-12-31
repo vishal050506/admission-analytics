@@ -36,7 +36,8 @@ const getInitials = (name = '') =>
 
 export default function Sidebar() {
   const { user } = useAuthStore();
-  const { sidebarOpen, mobileMenuOpen, closeMobileMenu } = useUIStore();
+  const { sidebarOpen, setSidebarOpen, mobileMenuOpen, closeMobileMenu } =
+    useUIStore();
   const location = useLocation();
 
   const visibleItems = navItems.filter(
@@ -137,6 +138,8 @@ export default function Sidebar() {
     <>
       {/* Desktop sidebar */}
       <aside
+        onMouseEnter={() => setSidebarOpen(true)}
+        onMouseLeave={() => setSidebarOpen(false)}
         className={`hidden lg:block h-full shrink-0 transition-[width] duration-300 ease-in-out ${
           sidebarOpen ? 'w-60' : 'w-16'
         }`}
