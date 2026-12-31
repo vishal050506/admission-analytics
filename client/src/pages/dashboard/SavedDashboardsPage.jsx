@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FolderKanban, Plus, Trash2, ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  FolderKanban,
+  LayoutGrid,
+  Lock,
+  Plus,
+  Trash2,
+  Users as UsersIcon,
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import {
   Card,
@@ -159,42 +167,93 @@ export default function SavedDashboardsPage() {
                 You haven&apos;t created any dashboards yet.
               </p>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {myDashboards.map((dash) => (
-                  <Card key={dash._id} className="flex flex-col justify-between">
-                    <CardHeader className="flex flex-row items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <CardTitle className="truncate">{dash.name}</CardTitle>
-                        <CardDescription>
-                          {dash.charts?.length || 0} widgets · Owner
-                        </CardDescription>
-                      </div>
-                      <Badge
-                        variant={dash.visibility === 'team' ? 'info' : 'default'}
-                        className="capitalize shrink-0"
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {myDashboards.map((dash) => {
+                  const chartCount = dash.charts?.length || 0;
+                  return (
+                    <Card
+                      key={dash._id}
+                      className="group flex flex-col justify-between cursor-pointer transition-all duration-200 hover:border-sky-300 hover:shadow-md hover:-translate-y-0.5"
+                    >
+                      <div
+                        onClick={() => navigate(`/dashboards/${dash._id}`)}
+                        className="flex-1 flex flex-col justify-between"
                       >
-                        {dash.visibility}
-                      </Badge>
-                    </CardHeader>
+                        <CardHeader className="flex flex-row items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 group-hover:bg-sky-100/80 transition-colors">
+                              <LayoutGrid className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <CardTitle className="truncate group-hover:text-sky-700 transition-colors">
+                                {dash.name}
+                              </CardTitle>
+                              <CardDescription>
+                                {chartCount}{' '}
+                                {chartCount === 1 ? 'widget' : 'widgets'} · Owner
+                              </CardDescription>
+                            </div>
+                          </div>
+                          <Badge
+                            variant={dash.visibility === 'team' ? 'info' : 'default'}
+                            className="capitalize shrink-0 gap-1"
+                          >
+                            {dash.visibility === 'team' ? (
+                              <UsersIcon className="w-3 h-3" />
+                            ) : (
+                              <Lock className="w-3 h-3" />
+                            )}
+                            {dash.visibility}
+                          </Badge>
+                        </CardHeader>
 
-                    <CardContent className="pt-4 flex items-center justify-between gap-2">
-                      <Link to={`/dashboards/${dash._id}`}>
-                        <Button variant="secondary" size="sm">
-                          Open
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Button>
-                      </Link>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteMutation.mutate(dash._id)}
-                        className="text-rose-600 hover:bg-rose-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
+                        <CardContent className="pt-3 space-y-4">
+                          {chartCount > 0 ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {dash.charts.slice(0, 3).map((c) => (
+                                <span
+                                  key={c.widgetId}
+                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium truncate max-w-[160px]"
+                                >
+                                  {c.chartType.toUpperCase()} · {c.title}
+                                </span>
+                              ))}
+                              {chartCount > 3 && (
+                                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px]">
+                                  +{chartCount - 3} more
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-400">
+                              No charts added yet
+                            </p>
+                          )}
+
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 group-hover:text-sky-700">
+                              Open dashboard
+                              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                            </span>
+
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteMutation.mutate(dash._id);
+                              }}
+                              className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                              aria-label="Delete dashboard"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -204,42 +263,80 @@ export default function SavedDashboardsPage() {
               <h2 className="text-sm font-semibold text-slate-700 mb-3">
                 Shared With Me ({sharedDashboards.length})
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {sharedDashboards.map((dash) => (
-                  <Card key={dash._id} className="flex flex-col justify-between">
-                    <CardHeader className="flex flex-row items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <CardTitle className="truncate">{dash.name}</CardTitle>
-                        <CardDescription>
-                          {dash.charts?.length || 0} widgets · By{' '}
-                          {dash.createdBy?.name || 'Team'}
-                        </CardDescription>
-                      </div>
-                      <Badge variant="info" className="capitalize shrink-0">
-                        Shared
-                      </Badge>
-                    </CardHeader>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {sharedDashboards.map((dash) => {
+                  const chartCount = dash.charts?.length || 0;
+                  return (
+                    <Card
+                      key={dash._id}
+                      className="group flex flex-col justify-between cursor-pointer transition-all duration-200 hover:border-sky-300 hover:shadow-md hover:-translate-y-0.5"
+                    >
+                      <div
+                        onClick={() => navigate(`/dashboards/${dash._id}`)}
+                        className="flex-1 flex flex-col justify-between"
+                      >
+                        <CardHeader className="flex flex-row items-start justify-between gap-3">
+                          <div className="flex items-start gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 group-hover:bg-sky-100/80 transition-colors">
+                              <LayoutGrid className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <CardTitle className="truncate group-hover:text-sky-700 transition-colors">
+                                {dash.name}
+                              </CardTitle>
+                              <CardDescription>
+                                {chartCount}{' '}
+                                {chartCount === 1 ? 'widget' : 'widgets'} · By{' '}
+                                {dash.createdBy?.name || 'Team'}
+                              </CardDescription>
+                            </div>
+                          </div>
+                          <Badge variant="info" className="capitalize shrink-0 gap-1">
+                            <UsersIcon className="w-3 h-3" />
+                            Shared
+                          </Badge>
+                        </CardHeader>
 
-                    <CardContent className="pt-4 flex items-center justify-between gap-2">
-                      <Link to={`/dashboards/${dash._id}`}>
-                        <Button variant="secondary" size="sm">
-                          Open
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Button>
-                      </Link>
-                      {user?.role === 'admin' && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deleteMutation.mutate(dash._id)}
-                          className="text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+                        <CardContent className="pt-3 space-y-4">
+                          {chartCount > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {dash.charts.slice(0, 3).map((c) => (
+                                <span
+                                  key={c.widgetId}
+                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium truncate max-w-[160px]"
+                                >
+                                  {c.chartType.toUpperCase()} · {c.title}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-600 group-hover:text-sky-700">
+                              Open dashboard
+                              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                            </span>
+
+                            {user?.role === 'admin' && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteMutation.mutate(dash._id);
+                                }}
+                                className="text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                                aria-label="Delete dashboard"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            )}
+                          </div>
+                        </CardContent>
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
           )}
