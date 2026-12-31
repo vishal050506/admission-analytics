@@ -19,19 +19,21 @@ export default function ChartRenderer({
 
     return (
       <div className="h-full w-full flex items-center justify-center overflow-hidden">
-        <div className="w-full max-w-md rounded-xl border border-slate-200/80 bg-gradient-to-br from-sky-50/60 via-white to-slate-50/80 p-4 text-center shadow-2xs">
-          <div className="mx-auto w-9 h-9 rounded-lg bg-sky-100/80 text-sky-700 border border-sky-200/70 flex items-center justify-center mb-2">
-            <Icon className="w-4 h-4" />
+        <div className="w-full max-w-md rounded-xl border border-slate-200/80 bg-gradient-to-br from-sky-50/60 via-white to-slate-50/80 px-4 py-3 text-center shadow-2xs">
+          <div className="flex items-center justify-center gap-2 mb-1">
+            <div className="w-7 h-7 rounded-lg bg-sky-100/80 text-sky-700 border border-sky-200/70 flex items-center justify-center shrink-0">
+              <Icon className="w-3.5 h-3.5" />
+            </div>
+            <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              {valueType === 'currency' ? 'Collected Value' : 'Total Count'}
+            </p>
           </div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-            {valueType === 'currency' ? 'Collected Value' : 'Total Count'}
-          </p>
-          <p className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 tabular-nums mt-1">
+          <p className="text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
             {formatted}
           </p>
 
           {topItems.length > 0 ? (
-            <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-center gap-1.5">
+            <div className="mt-2.5 pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-center gap-1.5">
               {topItems.map((item) => (
                 <span
                   key={item.key || item.label}
