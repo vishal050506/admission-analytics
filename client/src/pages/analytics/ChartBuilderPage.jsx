@@ -271,7 +271,7 @@ export default function ChartBuilderPage() {
               required
             />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
                 id="builder-source"
                 label="Data Source"
@@ -312,7 +312,7 @@ export default function ChartBuilderPage() {
               <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
                 Default Filters
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   id="builder-start"
                   label="Start Date"
@@ -332,7 +332,7 @@ export default function ChartBuilderPage() {
                   }
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Select
                   id="builder-status"
                   label="Status"
@@ -398,7 +398,7 @@ export default function ChartBuilderPage() {
         </Card>
 
         {/* Live Preview Panel */}
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 lg:sticky lg:top-6">
           <ChartCard
             title={title || 'Chart Preview'}
             subtitle={`Live preview · ${dataSource} · ${metric.replaceAll('_', ' ')}`}
