@@ -127,19 +127,6 @@ export default function DashboardPage() {
 
   const chartConfigs = [
     {
-      id: 'counsellor',
-      title: 'Enquiries by Counsellor',
-      subtitle: 'Click a bar to drill down by source & records',
-      dataSource: 'leads',
-      metric: 'leads_by_counsellor',
-      dimension: 'counsellor',
-      secondaryDimension: 'source',
-      chartType: 'bar',
-      valueType: 'number',
-      query: byCounsellorQ,
-      spanFull: true,
-    },
-    {
       id: 'source',
       title: 'Enquiries by Source',
       subtitle: 'Click a slice to drill down by program & records',
@@ -162,6 +149,19 @@ export default function DashboardPage() {
       chartType: 'bar',
       valueType: 'number',
       query: byProgramQ,
+    },
+    {
+      id: 'counsellor',
+      title: 'Enquiries by Counsellor',
+      subtitle: 'Click a bar to drill down by source & records',
+      dataSource: 'leads',
+      metric: 'leads_by_counsellor',
+      dimension: 'counsellor',
+      secondaryDimension: 'source',
+      chartType: 'bar',
+      valueType: 'number',
+      query: byCounsellorQ,
+      spanFull: true,
     },
     {
       id: 'trend',
