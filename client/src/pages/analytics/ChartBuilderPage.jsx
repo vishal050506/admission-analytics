@@ -225,15 +225,15 @@ export default function ChartBuilderPage() {
   return (
     <div>
       <PageHeader
-        title={isEditing ? 'Edit Chart' : 'Custom Chart Builder'}
-        description="Configure metrics, dimensions, filters, and drill-downs without writing code."
+        title={isEditing ? 'Edit Report' : 'Custom Chart Builder'}
+        description="Build sales and revenue charts in plain English — no coding required."
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Configuration Panel */}
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle>Chart Configuration</CardTitle>
+            <CardTitle>Report Settings</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {saveError && (
@@ -244,7 +244,7 @@ export default function ChartBuilderPage() {
 
             <Select
               id="builder-dashboard"
-              label="Target Dashboard"
+              label="Save to Dashboard"
               placeholder="Select a dashboard..."
               options={dashboards.map((d) => ({
                 value: d._id,
@@ -267,7 +267,7 @@ export default function ChartBuilderPage() {
 
             <Input
               id="builder-title"
-              label="Chart Title"
+              label="Report Name"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -276,7 +276,7 @@ export default function ChartBuilderPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
                 id="builder-source"
-                label="Data Source"
+                label="Report About"
                 placeholder={null}
                 options={DATA_SOURCE_OPTIONS}
                 value={dataSource}
@@ -284,7 +284,7 @@ export default function ChartBuilderPage() {
               />
               <Select
                 id="builder-chart-type"
-                label="Chart Type"
+                label="Chart Style"
                 placeholder={null}
                 options={CHART_TYPE_OPTIONS}
                 value={chartType}
@@ -294,7 +294,7 @@ export default function ChartBuilderPage() {
 
             <Select
               id="builder-metric"
-              label="Metric"
+              label="What to Measure"
               placeholder={null}
               options={metricOptions}
               value={metric}
@@ -303,7 +303,7 @@ export default function ChartBuilderPage() {
 
             <Select
               id="builder-dimension"
-              label="Group By Dimension"
+              label="Break Down By"
               placeholder={null}
               options={DIMENSION_OPTIONS}
               value={dimension}
@@ -312,12 +312,12 @@ export default function ChartBuilderPage() {
 
             <div className="pt-2 border-t border-slate-100 space-y-3">
               <p className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                Default Filters
+                Filter Results (Optional)
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Input
                   id="builder-start"
-                  label="Start Date"
+                  label="From Date"
                   type="date"
                   value={filters.startDate}
                   onChange={(e) =>
@@ -326,7 +326,7 @@ export default function ChartBuilderPage() {
                 />
                 <Input
                   id="builder-end"
-                  label="End Date"
+                  label="To Date"
                   type="date"
                   value={filters.endDate}
                   onChange={(e) =>
@@ -337,8 +337,8 @@ export default function ChartBuilderPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Select
                   id="builder-status"
-                  label="Status"
-                  placeholder="Any status"
+                  label="Stage / Status"
+                  placeholder="Any stage"
                   options={statusOptions}
                   value={filters.status}
                   onChange={(e) =>
@@ -347,7 +347,7 @@ export default function ChartBuilderPage() {
                 />
                 <Input
                   id="builder-program"
-                  label="Program"
+                  label="Course / Program"
                   placeholder="e.g. Full Stack Web"
                   value={filters.program}
                   onChange={(e) =>
@@ -363,16 +363,16 @@ export default function ChartBuilderPage() {
                   type="checkbox"
                   checked={drillEnabled}
                   onChange={(e) => setDrillEnabled(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                 />
-                Enable click-through drill-down to underlying records
+                Let team click bars or slices to view student/invoice details
               </label>
 
               {drillEnabled && (
                 <Select
                   id="builder-drill-dim"
-                  label="Secondary Drill-down Dimension (Optional)"
-                  placeholder="Direct to records"
+                  label="When clicked, first break down by (Optional)"
+                  placeholder="Show matching records directly"
                   options={DIMENSION_OPTIONS.filter((d) => d.value !== '')}
                   value={secondaryDimension}
                   onChange={(e) => setSecondaryDimension(e.target.value)}
