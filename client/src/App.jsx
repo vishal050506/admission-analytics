@@ -27,7 +27,7 @@ function AuthInitializer({ children }) {
 
   useEffect(() => {
     if (isSuccess && data?.data?.user) {
-      setUser(data.data.user);
+      setUser(data.data.user, data.data.csrfToken);
     } else if (isError) {
       clearAuth();
     }

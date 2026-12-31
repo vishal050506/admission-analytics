@@ -27,7 +27,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const res = await authService.login({ email, password });
-      setUser(res.data.user);
+      setUser(res.data.user, res.data.csrfToken);
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || 'Invalid credentials');

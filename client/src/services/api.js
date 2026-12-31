@@ -17,7 +17,7 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const method = (config.method || 'get').toLowerCase();
   if (['post', 'put', 'patch', 'delete'].includes(method)) {
-    const csrfToken = getCookie('csrf_token');
+    const csrfToken = useAuthStore.getState().csrfToken || getCookie('csrf_token');
     if (csrfToken) {
       config.headers['X-CSRF-Token'] = csrfToken;
     }

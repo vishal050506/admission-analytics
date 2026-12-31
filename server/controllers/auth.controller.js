@@ -54,9 +54,14 @@ const logout = async (req, res, next) => {
 const me = async (req, res, next) => {
   try {
     const user = authService.sanitizeUser(req.user);
+    let csrfToken = req.cookies?.csrf_token;
+    if (!csrfToken) {
+      csrfToken = generateCsrfToken();
+      res.cookie('csrf_token', csrfToken, getCsrfCookieOptions());
+    }
     return res
       .status(200)
-      .json(new ApiResponse(200, { user }, 'Authenticated user fetched'));
+      .json(new ApiResponse(200, { user, csrfToken }, 'Authenticated user fetched'));
   } catch (error) {
     return next(error);
   }
