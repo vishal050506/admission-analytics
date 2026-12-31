@@ -137,6 +137,7 @@ export default function DashboardPage() {
       chartType: 'bar',
       valueType: 'number',
       query: byCounsellorQ,
+      spanFull: true,
     },
     {
       id: 'source',
@@ -185,7 +186,6 @@ export default function DashboardPage() {
       chartType: 'bar',
       valueType: 'currency',
       query: revenueByProgramQ,
-      spanFull: true,
     },
   ];
 
