@@ -213,7 +213,7 @@ export default function SavedDashboardsPage() {
                               {dash.charts.slice(0, 3).map((c) => (
                                 <span
                                   key={c.widgetId}
-                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium truncate max-w-[160px]"
+                                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium max-w-full break-words"
                                 >
                                   {c.chartType.toUpperCase()} · {c.title}
                                 </span>
@@ -303,7 +303,7 @@ export default function SavedDashboardsPage() {
                               {dash.charts.slice(0, 3).map((c) => (
                                 <span
                                   key={c.widgetId}
-                                  className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium truncate max-w-[160px]"
+                                  className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium max-w-full break-words"
                                 >
                                   {c.chartType.toUpperCase()} · {c.title}
                                 </span>
