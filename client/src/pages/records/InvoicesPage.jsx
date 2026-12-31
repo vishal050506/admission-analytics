@@ -21,9 +21,18 @@ const STATUS_BADGE = {
   cancelled: 'default',
 };
 
+const PROGRAM_OPTIONS = [
+  { value: 'Full Stack Web', label: 'Full Stack Web' },
+  { value: 'Data Science & AI', label: 'Data Science & AI' },
+  { value: 'Cloud & DevOps', label: 'Cloud & DevOps' },
+  { value: 'Product Management', label: 'Product Management' },
+  { value: 'UI/UX Design', label: 'UI/UX Design' },
+];
+
 export default function InvoicesPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [program, setProgram] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -33,9 +42,12 @@ export default function InvoicesPage() {
   const filterParams = {
     ...(search.trim() ? { search: search.trim() } : {}),
     ...(status ? { status } : {}),
+    ...(program ? { program } : {}),
     ...(startDate ? { startDate } : {}),
     ...(endDate ? { endDate } : {}),
   };
+
+  const hasFilters = Boolean(search || status || program || startDate || endDate);
 
   const params = {
     page,
@@ -90,7 +102,7 @@ export default function InvoicesPage() {
 
       <Card className="mb-6">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
             <Input
               id="invoices-search"
               label="Search"
@@ -109,6 +121,17 @@ export default function InvoicesPage() {
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
+                setPage(1);
+              }}
+            />
+            <Select
+              id="invoices-program"
+              label="Program"
+              placeholder="All programs"
+              options={PROGRAM_OPTIONS}
+              value={program}
+              onChange={(e) => {
+                setProgram(e.target.value);
                 setPage(1);
               }}
             />
@@ -133,6 +156,24 @@ export default function InvoicesPage() {
               }}
             />
           </div>
+          {hasFilters && (
+            <div className="mt-3 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setStatus('');
+                  setProgram('');
+                  setStartDate('');
+                  setEndDate('');
+                  setPage(1);
+                }}
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -164,6 +205,7 @@ export default function InvoicesPage() {
                       <th className="px-4 py-3 font-medium">Amount</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                       <th className="px-4 py-3 font-medium">Paid At</th>
+                      <th className="px-4 py-3 font-medium">Refunded At</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -171,7 +213,7 @@ export default function InvoicesPage() {
                       <tr
                         key={inv._id}
                         onClick={() => setSelectedInvoiceId(inv._id)}
-                        className="hover:bg-slate-50 cursor-pointer"
+                        className="hover:bg-slate-50/90 transition-colors cursor-pointer"
                       >
                         <td className="px-4 py-3 font-mono text-slate-800">
                           {inv.leadId?.normalizedPhone || '—'}
@@ -196,6 +238,11 @@ export default function InvoicesPage() {
                         <td className="px-4 py-3 text-slate-500">
                           {inv.paidAt
                             ? new Date(inv.paidAt).toLocaleDateString()
+                            : '—'}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                          {inv.refundedAt
+                            ? new Date(inv.refundedAt).toLocaleDateString()
                             : '—'}
                         </td>
                       </tr>

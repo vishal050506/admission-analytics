@@ -21,9 +21,28 @@ const STATUS_BADGE = {
   lost: 'danger',
 };
 
+const SOURCE_OPTIONS = [
+  { value: 'Google Ads', label: 'Google Ads' },
+  { value: 'Meta Ads', label: 'Meta Ads' },
+  { value: 'Organic Search', label: 'Organic Search' },
+  { value: 'Referral', label: 'Referral' },
+  { value: 'Webinar', label: 'Webinar' },
+  { value: 'Walk-in', label: 'Walk-in' },
+];
+
+const PROGRAM_OPTIONS = [
+  { value: 'Full Stack Web', label: 'Full Stack Web' },
+  { value: 'Data Science & AI', label: 'Data Science & AI' },
+  { value: 'Cloud & DevOps', label: 'Cloud & DevOps' },
+  { value: 'Product Management', label: 'Product Management' },
+  { value: 'UI/UX Design', label: 'UI/UX Design' },
+];
+
 export default function LeadsPage() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
+  const [source, setSource] = useState('');
+  const [program, setProgram] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exporting, setExporting] = useState(false);
@@ -33,9 +52,15 @@ export default function LeadsPage() {
   const filterParams = {
     ...(search.trim() ? { search: search.trim() } : {}),
     ...(status ? { status } : {}),
+    ...(source ? { source } : {}),
+    ...(program ? { program } : {}),
     ...(startDate ? { startDate } : {}),
     ...(endDate ? { endDate } : {}),
   };
+
+  const hasFilters = Boolean(
+    search || status || source || program || startDate || endDate
+  );
 
   const params = {
     page,
@@ -90,17 +115,19 @@ export default function LeadsPage() {
 
       <Card className="mb-6">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-            <Input
-              id="leads-search"
-              label="Search"
-              placeholder="Phone (+91...) or name..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div className="lg:col-span-2">
+              <Input
+                id="leads-search"
+                label="Search"
+                placeholder="Phone (+91...) or student name..."
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
             <Select
               id="leads-status"
               label="Status"
@@ -109,6 +136,28 @@ export default function LeadsPage() {
               value={status}
               onChange={(e) => {
                 setStatus(e.target.value);
+                setPage(1);
+              }}
+            />
+            <Select
+              id="leads-source"
+              label="Source"
+              placeholder="All sources"
+              options={SOURCE_OPTIONS}
+              value={source}
+              onChange={(e) => {
+                setSource(e.target.value);
+                setPage(1);
+              }}
+            />
+            <Select
+              id="leads-program"
+              label="Program"
+              placeholder="All programs"
+              options={PROGRAM_OPTIONS}
+              value={program}
+              onChange={(e) => {
+                setProgram(e.target.value);
                 setPage(1);
               }}
             />
@@ -122,16 +171,38 @@ export default function LeadsPage() {
                 setPage(1);
               }}
             />
-            <Input
-              id="leads-end"
-              label="End Date"
-              type="date"
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
-            />
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="w-full sm:w-48">
+              <Input
+                id="leads-end"
+                label="End Date"
+                type="date"
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setStatus('');
+                  setSource('');
+                  setProgram('');
+                  setStartDate('');
+                  setEndDate('');
+                  setPage(1);
+                }}
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              >
+                Clear all filters
+              </button>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -164,6 +235,7 @@ export default function LeadsPage() {
                       <th className="px-4 py-3 font-medium">Source</th>
                       <th className="px-4 py-3 font-medium">Program</th>
                       <th className="px-4 py-3 font-medium">Expected Value</th>
+                      <th className="px-4 py-3 font-medium">Last Enquiry</th>
                       <th className="px-4 py-3 font-medium">Status</th>
                     </tr>
                   </thead>
@@ -172,7 +244,7 @@ export default function LeadsPage() {
                       <tr
                         key={lead._id}
                         onClick={() => setSelectedLeadId(lead._id)}
-                        className="hover:bg-slate-50 cursor-pointer"
+                        className="hover:bg-slate-50/90 transition-colors cursor-pointer"
                       >
                         <td className="px-4 py-3 font-mono text-slate-800">
                           {lead.normalizedPhone}
@@ -191,6 +263,11 @@ export default function LeadsPage() {
                         </td>
                         <td className="px-4 py-3 text-slate-900">
                           {formatCurrency(lead.expectedValue)}
+                        </td>
+                        <td className="px-4 py-3 text-slate-500">
+                          {lead.lastEnquiryAt
+                            ? new Date(lead.lastEnquiryAt).toLocaleDateString()
+                            : '—'}
                         </td>
                         <td className="px-4 py-3">
                           <Badge
