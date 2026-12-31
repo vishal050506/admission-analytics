@@ -27,7 +27,7 @@ export default function Input({
         <input
           id={id}
           type={inputType}
-          className={`w-full px-3 py-2 text-sm bg-white border rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 ${
+          className={`w-full px-3 py-2 text-sm bg-white border rounded-lg text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 ${
             isPassword ? 'pr-10' : ''
           } ${error ? 'border-rose-400' : 'border-slate-200'} ${className}`}
           {...props}

@@ -1,5 +1,5 @@
 const variants = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 border-transparent',
+  primary: 'bg-sky-600 text-white hover:bg-sky-700 border-transparent',
   secondary: 'bg-white text-slate-700 hover:bg-slate-50 border-slate-200',
   ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 border-transparent',
   danger: 'bg-rose-600 text-white hover:bg-rose-700 border-transparent',
@@ -24,7 +24,7 @@ export default function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 font-medium rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium rounded-lg border transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500/20 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {children}

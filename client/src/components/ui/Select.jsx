@@ -18,7 +18,7 @@ export default function Select({
       )}
       <select
         id={id}
-        className={`w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 ${className}`}
+        className={`w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 ${className}`}
         {...props}
       >
         {placeholder !== null && <option value="">{placeholder}</option>}
