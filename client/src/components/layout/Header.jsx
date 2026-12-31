@@ -1,17 +1,8 @@
-import {
-  Clock,
-  LogOut,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { Clock, Menu } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useUIStore } from '../../stores/useUIStore';
-import { authService } from '../../services/auth.service';
 import Badge from '../ui/Badge';
-import Button from '../ui/Button';
 
 const ROUTE_TITLES = [
   { prefix: '/dashboard', label: 'Dashboard' },
@@ -31,27 +22,13 @@ const getInitials = (name = '') =>
     .join('');
 
 export default function Header() {
-  const { user, clearAuth } = useAuthStore();
-  const { sidebarOpen, toggleSidebar, setMobileMenuOpen } = useUIStore();
-  const navigate = useNavigate();
+  const { user } = useAuthStore();
+  const { setMobileMenuOpen } = useUIStore();
   const location = useLocation();
-  const queryClient = useQueryClient();
 
   const currentSection =
     ROUTE_TITLES.find((r) => location.pathname.startsWith(r.prefix))?.label ||
     'Overview';
-
-  const handleLogout = async () => {
-    try {
-      await authService.logout();
-    } catch {
-      // Clear local auth even if cookie already expired
-    } finally {
-      queryClient.clear();
-      navigate('/login', { replace: true, state: null });
-      queueMicrotask(() => clearAuth());
-    }
-  };
 
   return (
     <header className="h-14 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
@@ -65,23 +42,11 @@ export default function Header() {
           <Menu className="w-5 h-5" />
         </button>
 
-        <button
-          type="button"
-          onClick={toggleSidebar}
-          className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition-colors"
-          aria-label="Toggle sidebar"
-          title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-        >
-          {sidebarOpen ? (
-            <PanelLeftClose className="w-4 h-4" />
-          ) : (
-            <PanelLeftOpen className="w-4 h-4" />
-          )}
-        </button>
-
-        <div className="hidden sm:flex items-center gap-2 text-xs min-w-0">
-          <span className="font-medium text-slate-400">Admissions BI</span>
-          <span className="text-slate-300">/</span>
+        <div className="flex items-center gap-2 text-xs min-w-0">
+          <span className="font-medium text-slate-400 hidden sm:inline">
+            Admissions BI
+          </span>
+          <span className="text-slate-300 hidden sm:inline">/</span>
           <span className="font-semibold text-slate-800 truncate">
             {currentSection}
           </span>
@@ -115,16 +80,6 @@ export default function Header() {
             </Badge>
           </div>
         )}
-
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleLogout}
-          className="text-slate-600 hover:text-rose-600 hover:bg-rose-50"
-        >
-          <LogOut className="w-4 h-4" />
-          <span className="hidden sm:inline">Sign Out</span>
-        </Button>
       </div>
     </header>
   );

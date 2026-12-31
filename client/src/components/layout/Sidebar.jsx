@@ -1,8 +1,10 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BarChart3,
   FolderKanban,
   LayoutDashboard,
+  LogOut,
   PlusSquare,
   Receipt,
   Users,
@@ -11,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/useAuthStore';
 import { useUIStore } from '../../stores/useUIStore';
+import { authService } from '../../services/auth.service';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -35,10 +38,25 @@ const getInitials = (name = '') =>
     .join('');
 
 export default function Sidebar() {
-  const { user } = useAuthStore();
+  const { user, clearAuth } = useAuthStore();
   const { sidebarOpen, setSidebarOpen, mobileMenuOpen, closeMobileMenu } =
     useUIStore();
   const location = useLocation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const handleLogout = async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // Clear local auth even if cookie already expired
+    } finally {
+      queryClient.clear();
+      closeMobileMenu();
+      navigate('/login', { replace: true, state: null });
+      queueMicrotask(() => clearAuth());
+    }
+  };
 
   const visibleItems = navItems.filter(
     (item) => !item.roles || (user && item.roles.includes(user.role))
@@ -115,23 +133,47 @@ export default function Sidebar() {
         </nav>
 
         {user && (
-          <div className="p-3 border-t border-slate-800/80 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center text-xs font-semibold shrink-0">
-              {getInitials(user.name)}
+          <div className="p-2.5 border-t border-slate-800/80 space-y-2">
+            <div className="px-1.5 py-1 flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center text-xs font-semibold shrink-0">
+                {getInitials(user.name)}
+              </div>
+              <div
+                className={`min-w-0 overflow-hidden transition-all duration-200 ${
+                  expanded ? 'opacity-100 max-w-[150px]' : 'opacity-0 max-w-0'
+                }`}
+              >
+                <p className="text-xs font-medium text-slate-200 truncate">
+                  {user.name}
+                </p>
+                <p className="text-[11px] capitalize text-slate-400 truncate">
+                  {user.role}
+                  {user.teamName ? ` · ${user.teamName}` : ''}
+                </p>
+              </div>
             </div>
-            <div
-              className={`min-w-0 overflow-hidden transition-all duration-200 ${
-                expanded ? 'opacity-100 max-w-[150px]' : 'opacity-0 max-w-0'
-              }`}
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={`group relative w-full flex items-center ${
+                expanded ? 'gap-3 px-3' : 'justify-center px-2'
+              } py-2 rounded-lg text-sm font-medium text-slate-400 hover:bg-rose-500/10 hover:text-rose-400 transition-colors`}
             >
-              <p className="text-xs font-medium text-slate-200 truncate">
-                {user.name}
-              </p>
-              <p className="text-[11px] capitalize text-slate-400 truncate">
-                {user.role}
-                {user.teamName ? ` · ${user.teamName}` : ''}
-              </p>
-            </div>
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span
+                className={`whitespace-nowrap overflow-hidden transition-all duration-200 ${
+                  expanded ? 'opacity-100 max-w-[150px]' : 'opacity-0 max-w-0'
+                }`}
+              >
+                Sign Out
+              </span>
+              {!expanded && (
+                <span className="pointer-events-none fixed left-16 ml-2 px-2.5 py-1 rounded-md bg-[#131926] text-rose-300 text-xs font-medium shadow-lg border border-slate-700/80 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 whitespace-nowrap z-50">
+                  Sign Out
+                </span>
+              )}
+            </button>
           </div>
         )}
       </div>
