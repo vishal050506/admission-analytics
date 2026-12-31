@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Pencil, Plus, Users as UsersIcon } from 'lucide-react';
+import { Building2, Pencil, Plus, Search, Users as UsersIcon } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import {
   Card,
@@ -26,10 +26,22 @@ const ROLE_OPTIONS = [
   { value: 'admin', label: 'Admin' },
 ];
 
+const getInitials = (name = '') =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0].toUpperCase())
+    .join('');
+
 export default function UsersPage() {
   const { user: currentUser } = useAuthStore();
   const queryClient = useQueryClient();
   const isAdmin = currentUser?.role === 'admin';
+
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('');
+  const [teamFilter, setTeamFilter] = useState('');
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
@@ -97,8 +109,37 @@ export default function UsersPage() {
 
   const users = usersQ.data?.data?.users || [];
   const teams = teamsQ.data?.data?.teams || [];
-  const teamNameById = new Map(teams.map((t) => [t._id, t.name]));
+  const teamNameById = useMemo(
+    () => new Map(teams.map((t) => [t._id, t.name])),
+    [teams]
+  );
   const teamOptions = teams.map((t) => ({ value: t._id, label: t.name }));
+
+  const memberCountByTeam = useMemo(() => {
+    const counts = new Map();
+    for (const u of users) {
+      if (u.currentTeamId && u.isActive !== false) {
+        counts.set(u.currentTeamId, (counts.get(u.currentTeamId) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [users]);
+
+  const filteredUsers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return users.filter((u) => {
+      if (roleFilter && u.role !== roleFilter) return false;
+      if (teamFilter && u.currentTeamId !== teamFilter) return false;
+      if (
+        q &&
+        !u.name.toLowerCase().includes(q) &&
+        !u.email.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [users, search, roleFilter, teamFilter]);
 
   const openEdit = (u) => {
     setEditingUser(u);
@@ -133,21 +174,90 @@ export default function UsersPage() {
 
       {teams.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          {teams.map((team) => (
-            <Card key={team._id}>
-              <CardHeader>
-                <CardTitle>{team.name}</CardTitle>
-                <CardDescription>
-                  Manager: {team.managerId?.name || 'Unassigned'}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="pt-3 text-xs text-slate-500">
-                {team.description || 'Admissions team'}
-              </CardContent>
-            </Card>
-          ))}
+          {teams.map((team) => {
+            const isSelected = teamFilter === team._id;
+            const memberCount = memberCountByTeam.get(team._id) || 0;
+            return (
+              <Card
+                key={team._id}
+                className={`cursor-pointer transition-all ${
+                  isSelected
+                    ? 'border-indigo-500 ring-2 ring-indigo-500/15'
+                    : 'hover:border-slate-300'
+                }`}
+              >
+                <div
+                  onClick={() =>
+                    setTeamFilter((prev) => (prev === team._id ? '' : team._id))
+                  }
+                >
+                  <CardHeader className="flex flex-row items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <CardTitle className="flex items-center gap-2">
+                        <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
+                        <span className="truncate">{team.name}</span>
+                      </CardTitle>
+                      <CardDescription>
+                        Manager: {team.managerId?.name || 'Unassigned'}
+                      </CardDescription>
+                    </div>
+                    <Badge variant={isSelected ? 'info' : 'default'}>
+                      {memberCount} members
+                    </Badge>
+                  </CardHeader>
+                  <CardContent className="pt-3 text-xs text-slate-500">
+                    {team.description || 'Admissions team'}
+                  </CardContent>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
+
+      {/* Search & Role Filter Bar */}
+      <Card className="mb-4">
+        <CardContent className="p-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div className="sm:col-span-2 relative">
+              <Input
+                id="users-search"
+                label="Search Users"
+                placeholder="Filter by name or email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <Select
+              id="users-role-filter"
+              label="Filter by Role"
+              placeholder="All roles"
+              options={ROLE_OPTIONS}
+              value={roleFilter}
+              onChange={(e) => setRoleFilter(e.target.value)}
+            />
+          </div>
+          {(teamFilter || roleFilter || search) && (
+            <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
+              <span>
+                Showing {filteredUsers.length} of {users.length} users
+                {teamFilter ? ` in ${teamNameById.get(teamFilter)}` : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setRoleFilter('');
+                  setTeamFilter('');
+                }}
+                className="text-indigo-600 hover:text-indigo-700 font-medium"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardContent className="p-0">
@@ -155,11 +265,11 @@ export default function UsersPage() {
             <div className="flex justify-center py-16">
               <Spinner size="lg" />
             </div>
-          ) : users.length === 0 ? (
+          ) : filteredUsers.length === 0 ? (
             <EmptyState
               icon={UsersIcon}
               title="No users found"
-              description="No users within your permission scope."
+              description="Try clearing your search, role, or team filter."
             />
           ) : (
             <div className="overflow-x-auto">
@@ -179,10 +289,15 @@ export default function UsersPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {users.map((u) => (
-                    <tr key={u._id} className="hover:bg-slate-50">
+                  {filteredUsers.map((u) => (
+                    <tr key={u._id} className="hover:bg-slate-50/90 transition-colors">
                       <td className="px-4 py-3 font-medium text-slate-900">
-                        {u.name}
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 flex items-center justify-center text-[11px] font-semibold shrink-0">
+                            {getInitials(u.name)}
+                          </span>
+                          <span>{u.name}</span>
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-slate-600">{u.email}</td>
                       <td className="px-4 py-3">
