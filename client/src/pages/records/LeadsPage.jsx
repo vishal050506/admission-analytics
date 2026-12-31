@@ -231,7 +231,7 @@ export default function LeadsPage() {
                     <tr>
                       <th className="px-4 py-3 font-medium">Phone</th>
                       <th className="px-4 py-3 font-medium">Student</th>
-                      <th className="px-4 py-3 font-medium">Owner</th>
+                      <th className="px-4 py-3 font-medium">Counsellor</th>
                       <th className="px-4 py-3 font-medium">Source</th>
                       <th className="px-4 py-3 font-medium">Program</th>
                       <th className="px-4 py-3 font-medium">Expected Value</th>
