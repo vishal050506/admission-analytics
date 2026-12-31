@@ -158,6 +158,7 @@ const generateLeads = async ({
       _id: leadId,
       normalizedPhone,
       studentName: rng() < 0.12 ? null : `Student ${i}`,
+      email: rng() < 0.15 ? null : `student${i}@admissions-demo.in`,
       ownerId: latestCounsellor._id,
       currentTeamId,
       boardTeamId,

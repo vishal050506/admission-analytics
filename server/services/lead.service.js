@@ -50,6 +50,7 @@ const buildLeadsFilter = (user, query) => {
     userFilter.$or = [
       { normalizedPhone: safeRegex },
       { studentName: safeRegex },
+      { email: safeRegex },
     ];
   }
 
@@ -70,7 +71,7 @@ const listLeads = async (user, query) => {
   const [items, total] = await Promise.all([
     Lead.find(finalFilter)
       .select(
-        'normalizedPhone studentName ownerId currentTeamId boardTeamId source program location status expectedValue lastEnquiryAt createdAt'
+        'normalizedPhone studentName email ownerId currentTeamId boardTeamId source program location status expectedValue lastEnquiryAt createdAt'
       )
       .populate('ownerId', 'name email')
       .sort(sort)
@@ -99,7 +100,7 @@ const exportLeads = async (user, query) => {
 
   return Lead.find(finalFilter)
     .select(
-      'normalizedPhone studentName ownerId source program location status expectedValue lastEnquiryAt'
+      'normalizedPhone studentName email ownerId source program location status expectedValue lastEnquiryAt'
     )
     .populate('ownerId', 'name email')
     .sort(sort)
@@ -110,7 +111,7 @@ const exportLeads = async (user, query) => {
 const getLeadById = async (user, leadId) => {
   const lead = await Lead.findById(leadId)
     .select(
-      'normalizedPhone studentName ownerId currentTeamId boardTeamId source program location status expectedValue lastEnquiryAt createdAt updatedAt'
+      'normalizedPhone studentName email ownerId currentTeamId boardTeamId source program location status expectedValue lastEnquiryAt createdAt updatedAt'
     )
     .populate('ownerId', 'name email role')
     .populate('boardTeamId', 'name')

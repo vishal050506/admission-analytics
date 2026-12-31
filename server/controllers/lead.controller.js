@@ -20,6 +20,7 @@ const exportLeadsCsv = async (req, res, next) => {
       [
         { label: 'Phone', accessor: (r) => r.normalizedPhone },
         { label: 'Student', accessor: (r) => r.studentName || '' },
+        { label: 'Email', accessor: (r) => r.email || '' },
         { label: 'Owner', accessor: (r) => r.ownerId?.name || '' },
         { label: 'Source', accessor: (r) => r.source || 'Unknown' },
         { label: 'Program', accessor: (r) => r.program || 'Unknown' },

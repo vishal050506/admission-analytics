@@ -225,6 +225,7 @@ export default function DrillDownModal({ isOpen, onClose, config }) {
                         ? [
                             { label: 'Phone', accessor: (r) => r.normalizedPhone },
                             { label: 'Student', accessor: (r) => r.studentName || '' },
+                            { label: 'Email', accessor: (r) => r.email || '' },
                             { label: 'Counsellor', accessor: (r) => r.ownerId?.name || '' },
                             { label: 'Source', accessor: (r) => r.source || 'Unknown' },
                             { label: 'Program', accessor: (r) => r.program || 'Unknown' },
@@ -261,6 +262,7 @@ export default function DrillDownModal({ isOpen, onClose, config }) {
                     <tr>
                       <th className="px-3 py-2.5 font-medium">Phone</th>
                       <th className="px-3 py-2.5 font-medium">Student</th>
+                      <th className="px-3 py-2.5 font-medium">Email</th>
                       <th className="px-3 py-2.5 font-medium">Counsellor</th>
                       <th className="px-3 py-2.5 font-medium">Source</th>
                       <th className="px-3 py-2.5 font-medium">Program</th>
@@ -275,6 +277,9 @@ export default function DrillDownModal({ isOpen, onClose, config }) {
                         </td>
                         <td className="px-3 py-2 text-slate-900">
                           {row.studentName || '—'}
+                        </td>
+                        <td className="px-3 py-2 text-slate-600">
+                          {row.email || '—'}
                         </td>
                         <td className="px-3 py-2 text-slate-700">
                           {row.ownerId?.name || '—'}

@@ -120,7 +120,7 @@ export default function LeadsPage() {
               <Input
                 id="leads-search"
                 label="Search"
-                placeholder="Phone (+91...) or student name..."
+                placeholder="Phone, name, or email..."
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -231,6 +231,7 @@ export default function LeadsPage() {
                     <tr>
                       <th className="px-4 py-3 font-medium">Phone</th>
                       <th className="px-4 py-3 font-medium">Student</th>
+                      <th className="px-4 py-3 font-medium">Email</th>
                       <th className="px-4 py-3 font-medium">Counsellor</th>
                       <th className="px-4 py-3 font-medium">Source</th>
                       <th className="px-4 py-3 font-medium">Program</th>
@@ -251,6 +252,9 @@ export default function LeadsPage() {
                         </td>
                         <td className="px-4 py-3 text-slate-900 font-medium">
                           {lead.studentName || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600">
+                          {lead.email || '—'}
                         </td>
                         <td className="px-4 py-3 text-slate-700">
                           {lead.ownerId?.name || '—'}
@@ -337,6 +341,10 @@ export default function LeadsPage() {
                 <div>
                   <span className="text-slate-500">Student:</span>{' '}
                   <strong>{detailQ.data.data.lead.studentName || '—'}</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">Email:</span>{' '}
+                  <strong>{detailQ.data.data.lead.email || '—'}</strong>
                 </div>
                 <div>
                   <span className="text-slate-500">Owner:</span>{' '}

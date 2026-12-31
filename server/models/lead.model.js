@@ -15,6 +15,12 @@ const leadSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+    },
     ownerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

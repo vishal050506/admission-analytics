@@ -528,7 +528,7 @@ const runDrilldownQuery = async (user, payload) => {
     const [items, total] = await Promise.all([
       Lead.find(finalMatch)
         .select(
-          'normalizedPhone studentName ownerId boardTeamId source program location status expectedValue lastEnquiryAt'
+          'normalizedPhone studentName email ownerId boardTeamId source program location status expectedValue lastEnquiryAt'
         )
         .populate('ownerId', 'name email')
         .sort({ lastEnquiryAt: -1 })
