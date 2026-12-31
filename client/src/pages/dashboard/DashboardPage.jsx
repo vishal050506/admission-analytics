@@ -17,6 +17,7 @@ import ChartRenderer from '../../components/charts/ChartRenderer';
 import DrillDownModal from '../../components/charts/DrillDownModal';
 import { analyticsService } from '../../services/analytics.service';
 import {
+  formatCompactCurrency,
   formatCurrency,
   formatNumber,
   formatPercent,
@@ -237,8 +238,8 @@ export default function DashboardPage() {
         />
         <KpiCard
           title="Total Revenue"
-          value={formatCurrency(totalRevenue)}
-          subtitle="Click to view invoices ledger"
+          value={formatCompactCurrency(totalRevenue)}
+          subtitle={`Exact: ${formatCurrency(totalRevenue)}`}
           icon={IndianRupee}
           isLoading={totalRevenueQ.isLoading}
           isError={totalRevenueQ.isError}

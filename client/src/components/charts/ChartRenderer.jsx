@@ -2,7 +2,11 @@ import { IndianRupee, TrendingUp } from 'lucide-react';
 import BarChartWidget from './BarChartWidget';
 import LineChartWidget from './LineChartWidget';
 import PieChartWidget from './PieChartWidget';
-import { formatCurrency, formatNumber } from '../../utils/formatters';
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  formatNumber,
+} from '../../utils/formatters';
 
 export default function ChartRenderer({
   chartType,
@@ -13,7 +17,9 @@ export default function ChartRenderer({
 }) {
   if (chartType === 'kpi') {
     const formatted =
-      valueType === 'currency' ? formatCurrency(total) : formatNumber(total);
+      valueType === 'currency'
+        ? formatCompactCurrency(total)
+        : formatNumber(total);
     const Icon = valueType === 'currency' ? IndianRupee : TrendingUp;
     const topItems = (series || []).slice(0, 3);
 
