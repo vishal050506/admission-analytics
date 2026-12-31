@@ -40,8 +40,8 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center text-center">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center mb-3">
-            <BarChart3 className="w-5 h-5 text-white" />
+          <div className="w-11 h-11 rounded-xl bg-[#0B0F19] border border-slate-800 shadow-xs flex items-center justify-center mb-3">
+            <BarChart3 className="w-5 h-5 text-sky-400" />
           </div>
           <h1 className="text-xl font-semibold text-slate-900 tracking-tight">
             Sign in to Admissions BI
