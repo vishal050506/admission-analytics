@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
@@ -56,7 +56,6 @@ export default function ChartBuilderPage() {
   const isEditing = Boolean(paramDashboardId && paramWidgetId);
 
   const [targetDashboardId, setTargetDashboardId] = useState(paramDashboardId);
-  const [newDashboardName, setNewDashboardName] = useState('');
   const [title, setTitle] = useState('New Analytics Chart');
   const [dataSource, setDataSource] = useState('leads');
   const [chartType, setChartType] = useState('bar');
@@ -77,6 +76,14 @@ export default function ChartBuilderPage() {
     queryKey: ['dashboards'],
     queryFn: dashboardService.list,
   });
+
+  const dashboards = dashboardsQ.data?.data?.dashboards || [];
+
+  useEffect(() => {
+    if (!targetDashboardId && dashboards.length > 0) {
+      setTargetDashboardId(dashboards[0]._id);
+    }
+  }, [targetDashboardId, dashboards]);
 
   const existingDashQ = useQuery({
     queryKey: ['dashboards', targetDashboardId],
@@ -161,6 +168,10 @@ export default function ChartBuilderPage() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      if (!targetDashboardId) {
+        throw new Error('Please select a target dashboard first');
+      }
+
       const widgetPayload = {
         widgetId: isEditing ? paramWidgetId : `w_${Date.now()}`,
         title: title.trim() || 'Untitled Chart',
@@ -176,19 +187,10 @@ export default function ChartBuilderPage() {
         layout: {
           x: 0,
           y: 0,
-          w: chartType === 'kpi' ? 3 : 6,
-          h: chartType === 'kpi' ? 2 : 4,
+          w: chartType === 'kpi' ? 4 : 6,
+          h: chartType === 'kpi' ? 3 : 4,
         },
       };
-
-      if (!targetDashboardId) {
-        const res = await dashboardService.create({
-          name: newDashboardName.trim() || 'Custom Dashboard',
-          visibility: 'private',
-          charts: [widgetPayload],
-        });
-        return res.data.dashboard;
-      }
 
       const currentDash = existingDashQ.data?.data?.dashboard;
       const existingCharts = currentDash?.charts || [];
@@ -243,24 +245,24 @@ export default function ChartBuilderPage() {
             <Select
               id="builder-dashboard"
               label="Target Dashboard"
-              placeholder="Create a new dashboard..."
-              options={(dashboardsQ.data?.data?.dashboards || []).map((d) => ({
+              placeholder="Select a dashboard..."
+              options={dashboards.map((d) => ({
                 value: d._id,
                 label: d.name,
               }))}
               value={targetDashboardId}
-              disabled={isEditing}
+              disabled={isEditing || dashboards.length === 0}
               onChange={(e) => setTargetDashboardId(e.target.value)}
             />
 
-            {!targetDashboardId && (
-              <Input
-                id="builder-new-dash-name"
-                label="New Dashboard Name"
-                placeholder="e.g. Q4 Admission Performance"
-                value={newDashboardName}
-                onChange={(e) => setNewDashboardName(e.target.value)}
-              />
+            {!dashboardsQ.isLoading && dashboards.length === 0 && (
+              <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+                No dashboards found.{' '}
+                <Link to="/dashboards" className="font-semibold underline">
+                  Create a dashboard
+                </Link>{' '}
+                first to save charts.
+              </p>
             )}
 
             <Input
@@ -381,7 +383,7 @@ export default function ChartBuilderPage() {
             <Button
               type="button"
               className="w-full"
-              disabled={saveMutation.isPending}
+              disabled={saveMutation.isPending || !targetDashboardId}
               onClick={() => {
                 setSaveError('');
                 saveMutation.mutate();
