@@ -17,7 +17,7 @@ import { authService } from '../../services/auth.service';
 
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/dashboards', label: 'Saved Dashboards', icon: FolderKanban },
+  { to: '/dashboards', label: 'Custom Dashboards', icon: FolderKanban },
   { to: '/builder', label: 'Chart Builder', icon: PlusSquare },
   { to: '/leads', label: 'Leads', icon: UserCheck },
   { to: '/invoices', label: 'Invoices', icon: Receipt },

@@ -5,8 +5,8 @@ import { useUIStore } from '../../stores/useUIStore';
 import Badge from '../ui/Badge';
 
 const ROUTE_TITLES = [
+  { prefix: '/dashboards', label: 'Custom Dashboards' },
   { prefix: '/dashboard', label: 'Dashboard' },
-  { prefix: '/dashboards', label: 'Saved Dashboards' },
   { prefix: '/builder', label: 'Chart Builder' },
   { prefix: '/leads', label: 'Leads' },
   { prefix: '/invoices', label: 'Invoices' },
