@@ -77,6 +77,22 @@ export default function ChartBuilderPage() {
     queryFn: dashboardService.list,
   });
 
+  const programsQ = useQuery({
+    queryKey: ['analytics', 'distinct-programs'],
+    queryFn: () =>
+      analyticsService.query({
+        dataSource: 'leads',
+        chartType: 'bar',
+        metric: 'leads_by_program',
+        filters: {},
+      }),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const programOptions = (programsQ.data?.data?.series || [])
+    .filter((item) => item.label && item.label !== 'Unknown')
+    .map((item) => ({ value: item.label, label: item.label }));
+
   const dashboards = dashboardsQ.data?.data?.dashboards || [];
 
   useEffect(() => {
@@ -345,10 +361,11 @@ export default function ChartBuilderPage() {
                     setFilters({ ...filters, status: e.target.value })
                   }
                 />
-                <Input
+                <Select
                   id="builder-program"
                   label="Course / Program"
-                  placeholder="e.g. Full Stack Web"
+                  placeholder="All courses / programs"
+                  options={programOptions}
                   value={filters.program}
                   onChange={(e) =>
                     setFilters({ ...filters, program: e.target.value })
