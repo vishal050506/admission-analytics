@@ -18,24 +18,24 @@ export default function ChartRenderer({
     const topItems = (series || []).slice(0, 3);
 
     return (
-      <div className="h-full flex items-center justify-center p-2">
-        <div className="w-full max-w-md rounded-xl border border-slate-200/80 bg-gradient-to-br from-sky-50/60 via-white to-slate-50/80 p-6 text-center shadow-2xs">
-          <div className="mx-auto w-11 h-11 rounded-xl bg-sky-100/80 text-sky-700 border border-sky-200/70 flex items-center justify-center mb-3">
-            <Icon className="w-5 h-5" />
+      <div className="h-full w-full flex items-center justify-center overflow-hidden">
+        <div className="w-full max-w-md rounded-xl border border-slate-200/80 bg-gradient-to-br from-sky-50/60 via-white to-slate-50/80 p-4 text-center shadow-2xs">
+          <div className="mx-auto w-9 h-9 rounded-lg bg-sky-100/80 text-sky-700 border border-sky-200/70 flex items-center justify-center mb-2">
+            <Icon className="w-4 h-4" />
           </div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
             {valueType === 'currency' ? 'Collected Value' : 'Total Count'}
           </p>
-          <p className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 tabular-nums mt-1.5">
+          <p className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 tabular-nums mt-1">
             {formatted}
           </p>
 
           {topItems.length > 0 ? (
-            <div className="mt-4 pt-3 border-t border-slate-200/70 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex flex-wrap items-center justify-center gap-1.5">
               {topItems.map((item) => (
                 <span
                   key={item.key || item.label}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs text-slate-600"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[11px] text-slate-600"
                 >
                   <span className="font-medium text-slate-800">{item.label}:</span>
                   <span className="tabular-nums">
@@ -47,7 +47,7 @@ export default function ChartRenderer({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-400 mt-3">
+            <p className="text-xs text-slate-400 mt-2">
               Aggregated across your active filters &amp; role scope
             </p>
           )}

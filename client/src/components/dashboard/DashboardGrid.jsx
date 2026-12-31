@@ -14,15 +14,19 @@ export default function DashboardGrid({
   onDeleteWidget,
   onItemClick,
 }) {
-  const lgLayout = charts.map((c, idx) => ({
-    i: c.widgetId,
-    x: c.layout?.x ?? (idx % 2) * 6,
-    y: c.layout?.y ?? Math.floor(idx / 2) * 4,
-    w: c.layout?.w ?? 6,
-    h: c.layout?.h ?? 4,
-    minW: 3,
-    minH: 3,
-  }));
+  const lgLayout = charts.map((c, idx) => {
+    const isKpi = c.chartType === 'kpi';
+    const rawH = c.layout?.h ?? (isKpi ? 3 : 4);
+    return {
+      i: c.widgetId,
+      x: c.layout?.x ?? (idx % 2) * 6,
+      y: c.layout?.y ?? Math.floor(idx / 2) * 4,
+      w: c.layout?.w ?? (isKpi ? 4 : 6),
+      h: Math.max(rawH, 3),
+      minW: 3,
+      minH: 3,
+    };
+  });
 
   const handleLayoutStop = (layout) => {
     if (!canEdit || !onLayoutCommit) return;
