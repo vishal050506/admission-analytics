@@ -8,6 +8,10 @@
 5. **Your Business Calendar & Revenue Rules**: All dates use India time (`Asia/Kolkata`) with the **7:00 PM daily cutoff** (post-7 PM enquiries count toward tomorrow) and **25th-of-month close** (26th–25th). Net revenue deducts refunds in the business month they go out and ignores cancelled/pending invoices.
 6. **User & Team Management**: Admins can create users, change roles, deactivate accounts, and transfer counsellors between teams (moving open leads to the new team while keeping admitted/lost history on the old team's board).
 
+## Live Links
+- **Web App (Vercel):** https://admission-analytics-bi.vercel.app
+- **Backend API (Railway):** https://admission-analytics-production.up.railway.app/api/v1
+
 ## Quick Start (Docker)
 ```bash
 docker compose up --build -d
