@@ -12,12 +12,12 @@ export const CHART_TYPE_OPTIONS = [
 
 export const METRICS_BY_SOURCE = {
   leads: [
-    { value: 'total_leads', label: 'Total Unique Students', valueType: 'number' },
-    { value: 'leads_by_status', label: 'Students by Stage', valueType: 'number' },
-    { value: 'leads_by_counsellor', label: 'Students by Counsellor', valueType: 'number' },
-    { value: 'leads_by_source', label: 'Students by Channel (Source)', valueType: 'number' },
-    { value: 'leads_by_program', label: 'Students by Course', valueType: 'number' },
-    { value: 'leads_over_time', label: 'Monthly Enquiry Trend', valueType: 'number' },
+    { value: 'total_leads', label: 'Total Unique Leads', valueType: 'number' },
+    { value: 'leads_by_status', label: 'Leads by Stage', valueType: 'number' },
+    { value: 'leads_by_counsellor', label: 'Leads by Counsellor', valueType: 'number' },
+    { value: 'leads_by_source', label: 'Leads by Channel (Source)', valueType: 'number' },
+    { value: 'leads_by_program', label: 'Leads by Course', valueType: 'number' },
+    { value: 'leads_over_time', label: 'Monthly Leads Trend', valueType: 'number' },
   ],
   invoices: [
     { value: 'total_revenue', label: 'Net Revenue Collected', valueType: 'currency' },
