@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
 /* Native modal scroll containment (prevent-page-scroll-under-modal-dialog) */
 dialog:modal {
   overscroll-behavior: contain;
