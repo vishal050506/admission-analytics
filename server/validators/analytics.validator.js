@@ -1,39 +1,21 @@
 const { z } = require('zod');
+const {
+  DATA_SOURCE_KEYS,
+  ALL_METRIC_KEYS,
+  ALL_DIMENSION_KEYS,
+  DATA_SOURCE_REGISTRY,
+  isMetricValidForSource,
+} = require('../config/dataSources');
 
 const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 
-const DATA_SOURCES = ['leads', 'invoices'];
+const DATA_SOURCES = DATA_SOURCE_KEYS;
 const CHART_TYPES = ['bar', 'line', 'pie', 'kpi'];
 
-const LEAD_METRICS = [
-  'total_leads',
-  'leads_by_status',
-  'leads_by_counsellor',
-  'leads_by_source',
-  'leads_by_program',
-  'leads_over_time',
-];
-
-const INVOICE_METRICS = [
-  'total_revenue',
-  'revenue_by_counsellor',
-  'revenue_by_program',
-  'revenue_over_time',
-  'refund_totals',
-  'invoice_counts',
-];
-
-const ALL_METRICS = [...LEAD_METRICS, ...INVOICE_METRICS];
-
-const ALLOWED_DIMENSIONS = [
-  'status',
-  'counsellor',
-  'source',
-  'program',
-  'location',
-  'businessMonth',
-  'businessDate',
-];
+const LEAD_METRICS = (DATA_SOURCE_REGISTRY.leads?.metrics || []).map((m) => m.key);
+const INVOICE_METRICS = (DATA_SOURCE_REGISTRY.invoices?.metrics || []).map((m) => m.key);
+const ALL_METRICS = ALL_METRIC_KEYS;
+const ALLOWED_DIMENSIONS = ALL_DIMENSION_KEYS;
 
 const dateStringSchema = z
   .string()
@@ -62,21 +44,11 @@ const analyticsQuerySchema = z
     filters: analyticsFiltersSchema,
   })
   .superRefine((data, ctx) => {
-    if (data.dataSource === 'leads' && !LEAD_METRICS.includes(data.metric)) {
+    if (!isMetricValidForSource(data.dataSource, data.metric)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['metric'],
-        message: `Metric '${data.metric}' is not valid for dataSource 'leads'`,
-      });
-    }
-    if (
-      data.dataSource === 'invoices' &&
-      !INVOICE_METRICS.includes(data.metric)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['metric'],
-        message: `Metric '${data.metric}' is not valid for dataSource 'invoices'`,
+        message: `Metric '${data.metric}' is not valid for dataSource '${data.dataSource}'`,
       });
     }
   });
@@ -98,21 +70,11 @@ const analyticsDrilldownSchema = z
     limit: z.coerce.number().int().min(1).max(100).default(20),
   })
   .superRefine((data, ctx) => {
-    if (data.dataSource === 'leads' && !LEAD_METRICS.includes(data.metric)) {
+    if (!isMetricValidForSource(data.dataSource, data.metric)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['metric'],
-        message: `Metric '${data.metric}' is not valid for dataSource 'leads'`,
-      });
-    }
-    if (
-      data.dataSource === 'invoices' &&
-      !INVOICE_METRICS.includes(data.metric)
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['metric'],
-        message: `Metric '${data.metric}' is not valid for dataSource 'invoices'`,
+        message: `Metric '${data.metric}' is not valid for dataSource '${data.dataSource}'`,
       });
     }
     if (data.mode === 'breakdown' && !data.targetDimension) {

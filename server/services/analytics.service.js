@@ -12,30 +12,20 @@ const {
   EXCLUDED_INVOICE_STATUSES,
   buildSignedTransactionAmountExpr,
 } = require('../utils/revenueCalculator');
+const {
+  getDataSourceConfig,
+  getMetricDefaultDimension,
+} = require('../config/dataSources');
+const queryCache = require('../utils/queryCache');
 
 const toObjectId = (id) =>
   id instanceof mongoose.Types.ObjectId
     ? id
     : new mongoose.Types.ObjectId(String(id));
 
-const METRIC_DEFAULT_DIMENSION = {
-  total_leads: null,
-  leads_by_status: 'status',
-  leads_by_counsellor: 'counsellor',
-  leads_by_source: 'source',
-  leads_by_program: 'program',
-  leads_over_time: 'businessMonth',
-  total_revenue: null,
-  revenue_by_counsellor: 'counsellor',
-  revenue_by_program: 'program',
-  revenue_over_time: 'businessMonth',
-  refund_totals: null,
-  invoice_counts: null,
-};
-
 const resolveEffectiveDimension = (metric, dimension) => {
   if (dimension) return dimension;
-  return METRIC_DEFAULT_DIMENSION[metric] ?? null;
+  return getMetricDefaultDimension(metric);
 };
 
 /**
@@ -425,9 +415,118 @@ const buildRevenuePipeline = (invoiceMatchFilter, filters, metric, dimension) =>
   return pipeline;
 };
 
-const runAnalyticsQuery = async (user, payload) => {
+const buildConfiguredMatchFilter = async (config, user, filters = {}) => {
+  const scope = {};
+  const ownerField = config.rbac?.ownerField || 'ownerId';
+
+  if (user.role === 'counsellor') {
+    scope[ownerField] = toObjectId(user._id);
+  } else if (user.role === 'manager') {
+    if (!user.currentTeamId) {
+      scope._id = null;
+    } else if (config.rbac?.teamField) {
+      scope[config.rbac.teamField] = toObjectId(user.currentTeamId);
+    } else {
+      const teamUserIds = await User.find({
+        currentTeamId: user.currentTeamId,
+      }).distinct('_id');
+      scope[ownerField] = { $in: teamUserIds.map(toObjectId) };
+    }
+  }
+
+  const userFilter = {};
+  for (const dim of config.dimensions || []) {
+    if (dim.type === 'string' && filters[dim.key]) {
+      userFilter[dim.field] = filters[dim.key];
+    }
+  }
+  if (filters.ownerId && user.role !== 'counsellor') {
+    userFilter[ownerField] = toObjectId(filters.ownerId);
+  }
+  const dateRange = getDateFilterRange(filters.startDate, filters.endDate);
+  if (dateRange && config.dateField) {
+    userFilter[config.dateField] = dateRange;
+  }
+
+  return combineAnd(scope, userFilter);
+};
+
+const buildConfiguredPipeline = (config, matchFilter, metric, dimension) => {
+  const pipeline = [{ $match: matchFilter }];
+  const metricCfg = (config.metrics || []).find((m) => m.key === metric);
+  const valueAcc = metricCfg?.sumField
+    ? { $sum: { $ifNull: [`$${metricCfg.sumField}`, 0] } }
+    : { $sum: 1 };
+
+  if (!dimension) {
+    pipeline.push({ $group: { _id: null, value: valueAcc } });
+    return pipeline;
+  }
+
+  const dimCfg = (config.dimensions || []).find((d) => d.key === dimension);
+  if (dimCfg?.type === 'user') {
+    pipeline.push(
+      { $group: { _id: `$${dimCfg.field}`, value: valueAcc } },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'userDoc',
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          key: { $toString: '$_id' },
+          label: { $ifNull: [{ $arrayElemAt: ['$userDoc.name', 0] }, 'Unknown'] },
+          value: 1,
+        },
+      },
+      { $sort: { value: -1 } }
+    );
+    return pipeline;
+  }
+
+  if (dimCfg?.type === 'date') {
+    const dateExpr =
+      dimension === 'businessMonth'
+        ? buildMongoBusinessMonthExpr(`$${dimCfg.field || config.dateField}`)
+        : buildMongoBusinessDayExpr(`$${dimCfg.field || config.dateField}`);
+    pipeline.push(
+      { $group: { _id: dateExpr, value: valueAcc } },
+      { $project: { _id: 0, key: '$_id', label: '$_id', value: 1 } },
+      { $sort: { key: 1 } }
+    );
+    return pipeline;
+  }
+
+  const fieldName = dimCfg?.field || dimension;
+  pipeline.push(
+    {
+      $group: {
+        _id: { $ifNull: [`$${fieldName}`, 'Unknown'] },
+        value: valueAcc,
+      },
+    },
+    { $project: { _id: 0, key: '$_id', label: '$_id', value: 1 } },
+    { $sort: { value: -1 } }
+  );
+  return pipeline;
+};
+
+const runAnalyticsQuery = async (user, payload, options = {}) => {
+  const cacheKey = queryCache.buildCacheKey('query', user, payload);
+  if (!options.bypassCache) {
+    const cachedResult = queryCache.get(cacheKey);
+    if (cachedResult) {
+      return { ...cachedResult, cached: true };
+    }
+  }
+
   const { dataSource, chartType, metric, dimension, filters } = payload;
   const effectiveDimension = resolveEffectiveDimension(metric, dimension);
+  const sourceConfig = getDataSourceConfig(dataSource);
 
   let rows = [];
 
@@ -435,13 +534,13 @@ const runAnalyticsQuery = async (user, payload) => {
     const matchFilter = buildLeadsMatchFilter(user, filters);
     const pipeline = buildLeadsPipeline(matchFilter, effectiveDimension);
     rows = await Lead.aggregate(pipeline);
-  } else if (metric === 'invoice_counts') {
+  } else if (dataSource === 'invoices' && metric === 'invoice_counts') {
     const matchFilter = await buildInvoicesMatchFilter(user, filters, {
       includeDate: true,
     });
     const pipeline = buildInvoiceCountsPipeline(matchFilter, effectiveDimension);
     rows = await Invoice.aggregate(pipeline);
-  } else {
+  } else if (dataSource === 'invoices') {
     const invoiceMatchFilter = await buildInvoicesMatchFilter(user, filters, {
       includeDate: false,
       includeLeadFilters: false,
@@ -453,30 +552,37 @@ const runAnalyticsQuery = async (user, payload) => {
       effectiveDimension
     );
     rows = await InvoiceTransaction.aggregate(pipeline);
-  }
-
-  if (!effectiveDimension) {
-    const scalar = rows[0]?.value ?? 0;
-    return {
-      dataSource,
-      chartType,
+  } else if (sourceConfig?.model) {
+    const matchFilter = await buildConfiguredMatchFilter(sourceConfig, user, filters);
+    const pipeline = buildConfiguredPipeline(
+      sourceConfig,
+      matchFilter,
       metric,
-      dimension: null,
-      total: scalar,
-      series: [],
-    };
+      effectiveDimension
+    );
+    rows = await sourceConfig.model.aggregate(pipeline);
   }
 
-  const total = rows.reduce((sum, item) => sum + (item.value || 0), 0);
+  const result = !effectiveDimension
+    ? {
+        dataSource,
+        chartType,
+        metric,
+        dimension: null,
+        total: rows[0]?.value ?? 0,
+        series: [],
+      }
+    : {
+        dataSource,
+        chartType,
+        metric,
+        dimension: effectiveDimension,
+        total: rows.reduce((sum, item) => sum + (item.value || 0), 0),
+        series: rows,
+      };
 
-  return {
-    dataSource,
-    chartType,
-    metric,
-    dimension: effectiveDimension,
-    total,
-    series: rows,
-  };
+  queryCache.set(cacheKey, result);
+  return { ...result, cached: false };
 };
 
 const combineAnd = (...parts) => {
@@ -521,7 +627,7 @@ const buildSelectionConditions = (dataSource, selections = [], dateField = '$las
   return conditions;
 };
 
-const runDrilldownQuery = async (user, payload) => {
+const executeDrilldownQuery = async (user, payload) => {
   const {
     dataSource,
     metric,
@@ -564,6 +670,62 @@ const runDrilldownQuery = async (user, payload) => {
         .limit(limit)
         .lean(),
       Lead.countDocuments(finalMatch),
+    ]);
+
+    return {
+      mode,
+      dataSource,
+      metric,
+      items,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit) || 1,
+      },
+    };
+  }
+
+  if (dataSource !== 'invoices') {
+    const sourceConfig = getDataSourceConfig(dataSource);
+    const baseMatch = await buildConfiguredMatchFilter(sourceConfig, user, filters);
+    const selConditions = buildSelectionConditions(
+      dataSource,
+      selections,
+      `$${sourceConfig?.dateField || 'createdAt'}`
+    );
+    const finalMatch = combineAnd(baseMatch, ...selConditions);
+
+    if (mode === 'breakdown') {
+      const pipeline = buildConfiguredPipeline(
+        sourceConfig,
+        finalMatch,
+        metric,
+        targetDimension
+      );
+      const series = await sourceConfig.model.aggregate(pipeline);
+      const total = series.reduce((sum, item) => sum + (item.value || 0), 0);
+      return {
+        mode,
+        dataSource,
+        metric,
+        dimension: targetDimension,
+        total,
+        series,
+      };
+    }
+
+    const skip = (page - 1) * limit;
+    const sortField = sourceConfig?.defaultSortField || 'createdAt';
+    const [items, total] = await Promise.all([
+      sourceConfig.model
+        .find(finalMatch)
+        .select(sourceConfig.selectFields || '')
+        .sort({ [sortField]: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      sourceConfig.model.countDocuments(finalMatch),
     ]);
 
     return {
@@ -672,6 +834,19 @@ const runDrilldownQuery = async (user, payload) => {
       totalPages: Math.ceil(total / limit) || 1,
     },
   };
+};
+
+const runDrilldownQuery = async (user, payload, options = {}) => {
+  const cacheKey = queryCache.buildCacheKey('drilldown', user, payload);
+  if (!options.bypassCache) {
+    const cachedResult = queryCache.get(cacheKey);
+    if (cachedResult) {
+      return { ...cachedResult, cached: true };
+    }
+  }
+  const result = await executeDrilldownQuery(user, payload);
+  queryCache.set(cacheKey, result);
+  return { ...result, cached: false };
 };
 
 module.exports = {

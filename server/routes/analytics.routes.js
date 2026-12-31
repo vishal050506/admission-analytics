@@ -11,6 +11,8 @@ const router = express.Router();
 
 router.use(authenticate);
 
+router.get('/sources', analyticsController.getDataSources);
+
 router.post(
   '/query',
   csrfProtect,

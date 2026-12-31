@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seed.js",
     "seed:reset": "node scripts/seed.js --reset",
+    "seed:dashboards": "node scripts/seedDashboards.js",
     "test": "NODE_PATH=./node_modules vitest run"
   },
   "dependencies": {
