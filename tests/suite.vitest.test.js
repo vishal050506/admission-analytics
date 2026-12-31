@@ -164,8 +164,12 @@ describe('Admission Analytics — Full Vitest & Supertest Suite', () => {
   });
 
   it('1. Authentication: valid login, invalid password, inactive user, missing/expired token, CSRF', async () => {
+    const healthV1 = await request(app).get('/api/v1/health');
+    expect(healthV1.status).toBe(200);
+    expect(healthV1.body.success).toBe(true);
+
     const ok = await request(app)
-      .post('/api/auth/login')
+      .post('/api/v1/auth/login')
       .send({ email: 'admin@admissions.local', password: 'Password123!' });
     expect(ok.status).toBe(200);
     expect(ok.body.data.user.passwordHash).toBeUndefined();

@@ -27,8 +27,10 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+const apiRouter = express.Router();
+
 // Health-check endpoint
-app.get('/api/health', (req, res) => {
+apiRouter.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Admission Analytics API is running',
@@ -36,14 +38,17 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/teams', teamRoutes);
-app.use('/api/leads', leadRoutes);
-app.use('/api/invoices', invoiceRoutes);
-app.use('/api/analytics', analyticsRoutes);
-app.use('/api/dashboards', dashboardRoutes);
+// Versioned API routes
+apiRouter.use('/auth', authRoutes);
+apiRouter.use('/users', userRoutes);
+apiRouter.use('/teams', teamRoutes);
+apiRouter.use('/leads', leadRoutes);
+apiRouter.use('/invoices', invoiceRoutes);
+apiRouter.use('/analytics', analyticsRoutes);
+apiRouter.use('/dashboards', dashboardRoutes);
+
+app.use('/api/v1', apiRouter);
+app.use('/api', apiRouter);
 
 // 404 & centralized error handling
 app.use(notFoundHandler);
