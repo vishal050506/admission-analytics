@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Download, UserCheck } from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
@@ -39,15 +40,37 @@ const PROGRAM_OPTIONS = [
 ];
 
 export default function LeadsPage() {
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [source, setSource] = useState('');
-  const [program, setProgram] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [exporting, setExporting] = useState(false);
-  const [page, setPage] = useState(1);
   const [selectedLeadId, setSelectedLeadId] = useState(null);
+
+  const search = searchParams.get('search') || '';
+  const status = searchParams.get('status') || '';
+  const source = searchParams.get('source') || '';
+  const program = searchParams.get('program') || '';
+  const startDate = searchParams.get('startDate') || '';
+  const endDate = searchParams.get('endDate') || '';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  const updateFilterParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== 'page') next.delete('page');
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSearch = (v) => updateFilterParam('search', v);
+  const setStatus = (v) => updateFilterParam('status', v);
+  const setSource = (v) => updateFilterParam('source', v);
+  const setProgram = (v) => updateFilterParam('program', v);
+  const setStartDate = (v) => updateFilterParam('startDate', v);
+  const setEndDate = (v) => updateFilterParam('endDate', v);
+  const setPage = (updater) => {
+    const nextPage = typeof updater === 'function' ? updater(page) : updater;
+    updateFilterParam('page', nextPage > 1 ? String(nextPage) : '');
+  };
+  const clearAllFilters = () => setSearchParams({}, { replace: true });
 
   const filterParams = {
     ...(search.trim() ? { search: search.trim() } : {}),
@@ -71,6 +94,7 @@ export default function LeadsPage() {
   const leadsQ = useQuery({
     queryKey: ['leads', params],
     queryFn: () => recordsService.getLeads(params),
+    placeholderData: (prev) => prev,
   });
 
   const detailQ = useQuery({
@@ -122,10 +146,7 @@ export default function LeadsPage() {
                 label="Search"
                 placeholder="Phone, name, or email..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => setSearch(e.target.value)}
               />
             </div>
             <Select
@@ -134,10 +155,7 @@ export default function LeadsPage() {
               placeholder="All statuses"
               options={LEAD_STATUS_OPTIONS}
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setStatus(e.target.value)}
             />
             <Select
               id="leads-source"
@@ -145,10 +163,7 @@ export default function LeadsPage() {
               placeholder="All sources"
               options={SOURCE_OPTIONS}
               value={source}
-              onChange={(e) => {
-                setSource(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSource(e.target.value)}
             />
             <Select
               id="leads-program"
@@ -156,20 +171,14 @@ export default function LeadsPage() {
               placeholder="All programs"
               options={PROGRAM_OPTIONS}
               value={program}
-              onChange={(e) => {
-                setProgram(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setProgram(e.target.value)}
             />
             <Input
               id="leads-start"
               label="Start Date"
               type="date"
               value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setStartDate(e.target.value)}
             />
           </div>
 
@@ -180,24 +189,13 @@ export default function LeadsPage() {
                 label="End Date"
                 type="date"
                 value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => setEndDate(e.target.value)}
               />
             </div>
             {hasFilters && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearch('');
-                  setStatus('');
-                  setSource('');
-                  setProgram('');
-                  setStartDate('');
-                  setEndDate('');
-                  setPage(1);
-                }}
+                onClick={clearAllFilters}
                 className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
               >
                 Clear all filters

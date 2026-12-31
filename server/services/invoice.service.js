@@ -72,6 +72,7 @@ const buildInvoicesFilter = async (user, query) => {
       leadQuery.$or = [
         { normalizedPhone: safeRegex },
         { studentName: safeRegex },
+        { email: safeRegex },
       ];
     }
     const matchingLeadIds = await Lead.find(leadQuery).distinct('_id');
@@ -96,7 +97,7 @@ const listInvoices = async (user, query) => {
     Invoice.find(finalFilter)
       .select('leadId counsellorId amount status paidAt refundedAt createdAt')
       .populate('counsellorId', 'name email')
-      .populate('leadId', 'normalizedPhone studentName program source')
+      .populate('leadId', 'normalizedPhone studentName email program source')
       .sort(sort)
       .skip(skip)
       .limit(limit)
@@ -124,7 +125,7 @@ const exportInvoices = async (user, query) => {
   return Invoice.find(finalFilter)
     .select('leadId counsellorId amount status paidAt refundedAt createdAt')
     .populate('counsellorId', 'name email')
-    .populate('leadId', 'normalizedPhone studentName program source')
+    .populate('leadId', 'normalizedPhone studentName email program source')
     .sort(sort)
     .limit(5000)
     .lean();
@@ -134,7 +135,7 @@ const getInvoiceById = async (user, invoiceId) => {
   const invoice = await Invoice.findById(invoiceId)
     .select('leadId counsellorId amount status paidAt refundedAt createdAt updatedAt')
     .populate('counsellorId', 'name email currentTeamId')
-    .populate('leadId', 'normalizedPhone studentName program source boardTeamId')
+    .populate('leadId', 'normalizedPhone studentName email program source boardTeamId')
     .lean();
 
   if (!invoice) {

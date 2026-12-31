@@ -42,16 +42,21 @@ export default function BarChartWidget({
         <Tooltip
           cursor={{ fill: '#f1f5f9' }}
           contentStyle={{
+            backgroundColor: '#0f172a',
+            border: 'none',
             borderRadius: '8px',
-            border: '1px solid #e2e8f0',
+            color: '#f8fafc',
             fontSize: '12px',
+            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.15)',
           }}
+          itemStyle={{ color: '#e2e8f0' }}
+          labelStyle={{ color: '#ffffff', fontWeight: 600, marginBottom: '2px' }}
           formatter={(val) => [formatVal(val), valueType === 'currency' ? 'Revenue' : 'Count']}
         />
         <Bar
           dataKey="value"
           fill={barColor}
-          radius={[6, 6, 0, 0]}
+          radius={[4, 4, 0, 0]}
           maxBarSize={44}
           className={onBarClick ? 'cursor-pointer' : ''}
           onClick={(entry) => onBarClick && onBarClick(entry)}

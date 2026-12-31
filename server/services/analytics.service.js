@@ -72,7 +72,11 @@ const buildLeadsMatchFilter = (user, filters = {}) => {
 /**
  * Shared RBAC + filter builder for Invoices (used by both analytics and drill-down).
  */
-const buildInvoicesMatchFilter = async (user, filters = {}, { includeDate = true } = {}) => {
+const buildInvoicesMatchFilter = async (
+  user,
+  filters = {},
+  { includeDate = true, includeLeadFilters = true } = {}
+) => {
   const scope = {};
   if (user.role === 'counsellor') {
     scope.counsellorId = toObjectId(user._id);
@@ -100,7 +104,7 @@ const buildInvoicesMatchFilter = async (user, filters = {}, { includeDate = true
     }
   }
 
-  if (filters.source || filters.program || filters.location) {
+  if (includeLeadFilters && (filters.source || filters.program || filters.location)) {
     const leadQuery = {};
     if (filters.source) leadQuery.source = filters.source;
     if (filters.program) leadQuery.program = filters.program;
@@ -312,6 +316,29 @@ const buildRevenuePipeline = (invoiceMatchFilter, filters, metric, dimension) =>
   };
   pipeline.push({ $match: invoicePostLookupMatch });
 
+  const hasLeadFilter = Boolean(
+    filters.source || filters.program || filters.location
+  );
+  if (hasLeadFilter) {
+    const leadPostMatch = {};
+    if (filters.source) leadPostMatch['lead.source'] = filters.source;
+    if (filters.program) leadPostMatch['lead.program'] = filters.program;
+    if (filters.location) leadPostMatch['lead.location'] = filters.location;
+
+    pipeline.push(
+      {
+        $lookup: {
+          from: 'leads',
+          localField: 'invoice.leadId',
+          foreignField: '_id',
+          as: 'lead',
+        },
+      },
+      { $unwind: '$lead' },
+      { $match: leadPostMatch }
+    );
+  }
+
   const valueExpr =
     metric === 'refund_totals' ? '$amount' : buildSignedTransactionAmountExpr();
 
@@ -417,6 +444,7 @@ const runAnalyticsQuery = async (user, payload) => {
   } else {
     const invoiceMatchFilter = await buildInvoicesMatchFilter(user, filters, {
       includeDate: false,
+      includeLeadFilters: false,
     });
     const pipeline = buildRevenuePipeline(
       invoiceMatchFilter,

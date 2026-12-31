@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,
@@ -47,10 +47,28 @@ const useAnalyticsWidget = (key, payload) => {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [drillConfig, setDrillConfig] = useState(null);
   const [liveRefresh, setLiveRefresh] = useState(false);
+
+  const filters = useMemo(
+    () => ({
+      startDate: searchParams.get('startDate') || '',
+      endDate: searchParams.get('endDate') || '',
+      ownerId: searchParams.get('ownerId') || '',
+    }),
+    [searchParams]
+  );
+
+  const setFilters = (nextFilters) => {
+    const next = new URLSearchParams();
+    if (nextFilters.startDate) next.set('startDate', nextFilters.startDate);
+    if (nextFilters.endDate) next.set('endDate', nextFilters.endDate);
+    if (nextFilters.ownerId) next.set('ownerId', nextFilters.ownerId);
+    setSearchParams(next, { replace: true });
+  };
+
   const apiFilters = useMemo(() => cleanFilters(filters), [filters]);
 
   useEffect(() => {
@@ -230,8 +248,9 @@ export default function DashboardPage() {
         <KpiCard
           title="Total Leads"
           value={formatNumber(totalLeads)}
-          subtitle="Click to view leads directory"
+          subtitle="Unique canonical leads"
           icon={UsersIcon}
+          accent="sky"
           isLoading={totalLeadsQ.isLoading}
           isError={totalLeadsQ.isError}
           onClick={() => navigate('/leads')}
@@ -241,6 +260,7 @@ export default function DashboardPage() {
           value={formatCompactCurrency(totalRevenue)}
           subtitle={`Exact: ${formatCurrency(totalRevenue)}`}
           icon={IndianRupee}
+          accent="teal"
           isLoading={totalRevenueQ.isLoading}
           isError={totalRevenueQ.isError}
           onClick={() => navigate('/invoices')}
@@ -250,6 +270,7 @@ export default function DashboardPage() {
           value={formatNumber(admittedLeads)}
           subtitle="Confirmed admissions"
           icon={CheckCircle2}
+          accent="emerald"
           isLoading={admittedLeadsQ.isLoading}
           isError={admittedLeadsQ.isError}
           onClick={() => navigate('/leads')}
@@ -257,8 +278,9 @@ export default function DashboardPage() {
         <KpiCard
           title="Conversion Rate"
           value={formatPercent(conversionRate)}
-          subtitle="Admitted / Total Leads"
+          subtitle="Admitted / Total leads"
           icon={Percent}
+          accent="amber"
           isLoading={totalLeadsQ.isLoading || admittedLeadsQ.isLoading}
           isError={totalLeadsQ.isError || admittedLeadsQ.isError}
         />

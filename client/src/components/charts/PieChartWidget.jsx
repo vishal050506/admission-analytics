@@ -49,10 +49,14 @@ export default function PieChartWidget({
         </Pie>
         <Tooltip
           contentStyle={{
+            backgroundColor: '#0f172a',
+            border: 'none',
             borderRadius: '8px',
-            border: '1px solid #e2e8f0',
+            color: '#f8fafc',
             fontSize: '12px',
+            boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.15)',
           }}
+          itemStyle={{ color: '#e2e8f0' }}
           formatter={(val) => [formatVal(val), valueType === 'currency' ? 'Revenue' : 'Count']}
         />
         <Legend

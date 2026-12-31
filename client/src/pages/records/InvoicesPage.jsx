@@ -1,6 +1,14 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Download, Receipt } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  IndianRupee,
+  Receipt,
+  RotateCcw,
+} from 'lucide-react';
 import PageHeader from '../../components/common/PageHeader';
 import { Card, CardContent } from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
@@ -10,9 +18,15 @@ import Button from '../../components/ui/Button';
 import Spinner from '../../components/ui/Spinner';
 import EmptyState from '../../components/ui/EmptyState';
 import ModalDialog from '../../components/ui/ModalDialog';
+import KpiCard from '../../components/charts/KpiCard';
 import { recordsService } from '../../services/records.service';
+import { analyticsService } from '../../services/analytics.service';
 import { INVOICE_STATUS_OPTIONS } from '../../features/analytics/chartOptions';
-import { formatCurrency, formatNumber } from '../../utils/formatters';
+import {
+  formatCompactCurrency,
+  formatCurrency,
+  formatNumber,
+} from '../../utils/formatters';
 
 const STATUS_BADGE = {
   paid: 'success',
@@ -30,14 +44,35 @@ const PROGRAM_OPTIONS = [
 ];
 
 export default function InvoicesPage() {
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
-  const [program, setProgram] = useState('');
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [exporting, setExporting] = useState(false);
-  const [page, setPage] = useState(1);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState(null);
+
+  const search = searchParams.get('search') || '';
+  const status = searchParams.get('status') || '';
+  const program = searchParams.get('program') || '';
+  const startDate = searchParams.get('startDate') || '';
+  const endDate = searchParams.get('endDate') || '';
+  const page = Math.max(1, Number(searchParams.get('page')) || 1);
+
+  const updateFilterParam = (key, value) => {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    if (key !== 'page') next.delete('page');
+    setSearchParams(next, { replace: true });
+  };
+
+  const setSearch = (v) => updateFilterParam('search', v);
+  const setStatus = (v) => updateFilterParam('status', v);
+  const setProgram = (v) => updateFilterParam('program', v);
+  const setStartDate = (v) => updateFilterParam('startDate', v);
+  const setEndDate = (v) => updateFilterParam('endDate', v);
+  const setPage = (updater) => {
+    const nextPage = typeof updater === 'function' ? updater(page) : updater;
+    updateFilterParam('page', nextPage > 1 ? String(nextPage) : '');
+  };
+  const clearAllFilters = () => setSearchParams({}, { replace: true });
 
   const filterParams = {
     ...(search.trim() ? { search: search.trim() } : {}),
@@ -58,6 +93,7 @@ export default function InvoicesPage() {
   const invoicesQ = useQuery({
     queryKey: ['invoices', params],
     queryFn: () => recordsService.getInvoices(params),
+    placeholderData: (prev) => prev,
   });
 
   const detailQ = useQuery({
@@ -66,12 +102,45 @@ export default function InvoicesPage() {
     enabled: Boolean(selectedInvoiceId),
   });
 
+  const analyticsFilter = {
+    ...(status ? { status } : {}),
+    ...(program ? { program } : {}),
+    ...(startDate ? { startDate } : {}),
+    ...(endDate ? { endDate } : {}),
+  };
+
+  const netRevenueQ = useQuery({
+    queryKey: ['analytics', 'invoices-page-net', analyticsFilter],
+    queryFn: () =>
+      analyticsService.query({
+        dataSource: 'invoices',
+        chartType: 'kpi',
+        metric: 'total_revenue',
+        filters: analyticsFilter,
+      }),
+    placeholderData: (prev) => prev,
+  });
+
+  const refundsQ = useQuery({
+    queryKey: ['analytics', 'invoices-page-refunds', analyticsFilter],
+    queryFn: () =>
+      analyticsService.query({
+        dataSource: 'invoices',
+        chartType: 'kpi',
+        metric: 'refund_totals',
+        filters: analyticsFilter,
+      }),
+    placeholderData: (prev) => prev,
+  });
+
   const items = invoicesQ.data?.data?.items || [];
   const pagination = invoicesQ.data?.data?.pagination || {
     page: 1,
     totalPages: 1,
     total: 0,
   };
+  const netRevenue = netRevenueQ.data?.data?.total ?? 0;
+  const totalRefunds = refundsQ.data?.data?.total ?? 0;
 
   return (
     <div>
@@ -106,12 +175,9 @@ export default function InvoicesPage() {
             <Input
               id="invoices-search"
               label="Search"
-              placeholder="Lead phone (+91...) or name..."
+              placeholder="Lead phone, name, or email..."
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setSearch(e.target.value)}
             />
             <Select
               id="invoices-status"
@@ -119,10 +185,7 @@ export default function InvoicesPage() {
               placeholder="All statuses"
               options={INVOICE_STATUS_OPTIONS}
               value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setStatus(e.target.value)}
             />
             <Select
               id="invoices-program"
@@ -130,44 +193,28 @@ export default function InvoicesPage() {
               placeholder="All programs"
               options={PROGRAM_OPTIONS}
               value={program}
-              onChange={(e) => {
-                setProgram(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setProgram(e.target.value)}
             />
             <Input
               id="invoices-start"
               label="Start Date"
               type="date"
               value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setStartDate(e.target.value)}
             />
             <Input
               id="invoices-end"
               label="End Date"
               type="date"
               value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setPage(1);
-              }}
+              onChange={(e) => setEndDate(e.target.value)}
             />
           </div>
           {hasFilters && (
             <div className="mt-3 flex justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  setSearch('');
-                  setStatus('');
-                  setProgram('');
-                  setStartDate('');
-                  setEndDate('');
-                  setPage(1);
-                }}
+                onClick={clearAllFilters}
                 className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
               >
                 Clear all filters
@@ -176,6 +223,36 @@ export default function InvoicesPage() {
           )}
         </CardContent>
       </Card>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <KpiCard
+          title="Matching Invoices"
+          value={formatNumber(pagination.total)}
+          subtitle={status ? `Filtered by ${status}` : 'All permitted invoices'}
+          icon={Receipt}
+          accent="sky"
+          isLoading={invoicesQ.isLoading}
+          isError={invoicesQ.isError}
+        />
+        <KpiCard
+          title="Net Revenue"
+          value={formatCompactCurrency(netRevenue)}
+          subtitle={`Exact: ${formatCurrency(netRevenue)}`}
+          icon={IndianRupee}
+          accent="teal"
+          isLoading={netRevenueQ.isLoading}
+          isError={netRevenueQ.isError}
+        />
+        <KpiCard
+          title="Total Refunded"
+          value={formatCompactCurrency(totalRefunds)}
+          subtitle={`Exact: ${formatCurrency(totalRefunds)}`}
+          icon={RotateCcw}
+          accent="amber"
+          isLoading={refundsQ.isLoading}
+          isError={refundsQ.isError}
+        />
+      </div>
 
       <Card>
         <CardContent className="p-0">
@@ -199,7 +276,9 @@ export default function InvoicesPage() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                     <tr>
+                      <th className="px-4 py-3 font-medium">Lead Name</th>
                       <th className="px-4 py-3 font-medium">Lead Phone</th>
+                      <th className="px-4 py-3 font-medium">Email</th>
                       <th className="px-4 py-3 font-medium">Program</th>
                       <th className="px-4 py-3 font-medium">Counsellor</th>
                       <th className="px-4 py-3 font-medium">Amount</th>
@@ -215,8 +294,14 @@ export default function InvoicesPage() {
                         onClick={() => setSelectedInvoiceId(inv._id)}
                         className="hover:bg-slate-50/90 transition-colors cursor-pointer"
                       >
-                        <td className="px-4 py-3 font-mono text-slate-800">
+                        <td className="px-4 py-3 font-medium text-slate-900 whitespace-nowrap">
+                          {inv.leadId?.studentName || '—'}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-slate-800 whitespace-nowrap">
                           {inv.leadId?.normalizedPhone || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-slate-600 max-w-[200px] truncate" title={inv.leadId?.email || ''}>
+                          {inv.leadId?.email || '—'}
                         </td>
                         <td className="px-4 py-3 text-slate-700">
                           {inv.leadId?.program || 'Unknown'}
@@ -312,6 +397,18 @@ export default function InvoicesPage() {
                   >
                     {detailQ.data.data.invoice.status}
                   </Badge>
+                </div>
+                <div>
+                  <span className="text-slate-500">Lead Name:</span>{' '}
+                  <strong>
+                    {detailQ.data.data.invoice.leadId?.studentName || '—'}
+                  </strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">Email:</span>{' '}
+                  <strong className="break-all">
+                    {detailQ.data.data.invoice.leadId?.email || '—'}
+                  </strong>
                 </div>
                 <div>
                   <span className="text-slate-500">Lead Phone:</span>{' '}
