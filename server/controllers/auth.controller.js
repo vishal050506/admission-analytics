@@ -32,13 +32,13 @@ const logout = async (req, res, next) => {
   try {
     res.clearCookie(env.cookieName, {
       httpOnly: true,
-      secure: env.nodeEnv === 'production',
+      secure: env.cookieSecure,
       sameSite: env.cookieSameSite,
       path: '/',
     });
     res.clearCookie('csrf_token', {
       httpOnly: false,
-      secure: env.nodeEnv === 'production',
+      secure: env.cookieSecure,
       sameSite: env.cookieSameSite,
       path: '/',
     });

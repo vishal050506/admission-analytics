@@ -1,22 +1,30 @@
 # Customer Handover — Admission Analytics & Custom Dashboard Builder
 
-## What Was Delivered
-1. **Role-Scoped Analytics Dashboard**: Live KPIs (Total Leads, Total Revenue, Admitted Leads, Conversion Rate) and 5 interactive Recharts visualizations with date-range and role-aware owner filters.
-2. **No-Code Custom Chart Builder & Dashboards**: Self-service chart builder supporting Bar, Line, Pie, and KPI widgets over Leads and Invoices, drag-and-drop grid arrangement (`react-grid-layout`), and persistent personal/team-shared dashboards.
-3. **3-Level Drill-Down**: Click any chart bar or slice to break down by a secondary dimension and inspect paginated underlying Lead or Invoice records with guaranteed total parity.
-4. **Business Calendar & Revenue Accuracy**: Enforces `Asia/Kolkata` 7:00 PM daily cutoff, 25th-of-month business month close, and net revenue (payments minus partial/full refunds in the refund's business month, excluding cancelled/pending invoices).
-5. **Enterprise Security**: HTTP-only cookie JWT authentication, CSRF protection, rate-limited login, Zod request validation, and server-side RBAC (`admin`, `manager`, `counsellor`) enforced on every query and drill-down.
+## What This Product Does
+1. **Executive & Role-Scoped Dashboards**: Live KPIs (Total Leads, Net Revenue in Cr, Admitted Leads, Conversion Rate) and interactive charts with date-range, counsellor, and 30-second live auto-refresh controls.
+2. **No-Code Chart Builder & Shared Dashboards**: Managers and Admins can build Bar, Line, Pie, and KPI charts in plain English, set custom drill-down paths, arrange widgets on a drag-and-drop grid, and share dashboards privately or with their team.
+3. **Multi-Level Drill-Down**: Click any chart bar or slice to break down further and inspect the exact deduplicated Lead or Invoice records behind the number—always filtered by your role (`Admin` sees all, `Manager` sees their team, `Counsellor` sees only their own rows).
+4. **Leads, Invoices & Filtered CSV Export**: Dedicated **Leads** (`/leads`) and **Invoices** (`/invoices`) directories with URL-synced filters, live Net Revenue / Total Refunded KPIs, transaction history modals, and filtered CSV export.
+5. **Your Business Calendar & Revenue Rules**: All dates use India time (`Asia/Kolkata`) with the **7:00 PM daily cutoff** (post-7 PM enquiries count toward tomorrow) and **25th-of-month close** (26th–25th). Net revenue deducts refunds in the business month they go out and ignores cancelled/pending invoices.
+6. **User & Team Management**: Admins can create users, change roles, deactivate accounts, and transfer counsellors between teams (moving open leads to the new team while keeping admitted/lost history on the old team's board).
 
 ## Quick Start (Docker)
 ```bash
-docker compose up --build
-docker exec -it admission_analytics_server npm run seed
+docker compose up --build -d
+docker compose exec server npm run seed
+docker compose exec server npm run seed:dashboards
 ```
 Open `http://localhost:5173` and sign in with:
 - **Admin**: `admin@admissions.local` / `Password123!`
 - **Manager**: `manager1@admissions.local` / `Password123!`
 - **Counsellor**: `counsellor1@admissions.local` / `Password123!`
 
-## Operational Notes
-- **Production Secrets**: Set a strong `JWT_SECRET` environment variable and run behind HTTPS so `secure: true` cookies are enabled (`NODE_ENV=production`).
-- **Verification**: Run `cd server && npm test` (Vitest + Supertest) and `cd client && npm run build` before deploying changes.
+## Current Limits
+- **CSV Export Cap**: Filtered CSV exports are capped at 5,000 rows per download to keep browser and API response times fast.
+- **Single-Instance Cache**: Analytics results are cached in server memory for 30 seconds (`queryCache.js`); if you scale to multiple API servers, switch to Redis.
+- **New Data Sources**: Adding a new collection beyond Leads and Invoices requires adding one entry to `server/config/dataSources.js` (no UI or controller code needed, though a server restart is required).
+
+## What to Build Next
+1. **Pre-Aggregated Rollup Collections + Redis**: For 5M+ leads, run nightly/hourly rollup jobs and move the TTL cache to Redis.
+2. **Scheduled Report Digests**: Email/Slack summaries of key dashboards on the 25th month-close.
+3. **Password Reset & SSO**: Add SMTP-based password reset or Google Workspace SSO for counsellors.

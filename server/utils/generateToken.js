@@ -18,7 +18,7 @@ const generateCsrfToken = () => {
 
 const getAuthCookieOptions = () => ({
   httpOnly: true,
-  secure: env.nodeEnv === 'production',
+  secure: env.cookieSecure,
   sameSite: env.cookieSameSite,
   maxAge: env.cookieMaxAgeMs,
   path: '/',
@@ -26,7 +26,7 @@ const getAuthCookieOptions = () => ({
 
 const getCsrfCookieOptions = () => ({
   httpOnly: false,
-  secure: env.nodeEnv === 'production',
+  secure: env.cookieSecure,
   sameSite: env.cookieSameSite,
   maxAge: env.cookieMaxAgeMs,
   path: '/',
